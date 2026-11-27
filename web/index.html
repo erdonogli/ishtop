@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ish Yaqin</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Ish Yaqin</h1>
+      <select id="language">
+        <option value="uz">O‘zbekcha</option>
+        <option value="ru">Русский</option>
+        <option value="en">English</option>
+      </select>
+    </header>
+    <h2 data-label="choose"></h2>
+    <nav>
+      <button type="button" data-role="employee" data-label="employee" aria-pressed="false"></button>
+      <button type="button" data-role="employer" data-label="employer" aria-pressed="false"></button>
+    </nav>
+    <section id="employee" hidden>
+      <h2 data-label="browse"></h2>
+      <form id="filters">
+        <label><span data-label="district"></span><select name="district" disabled><option value="" data-label="allDistricts"></option></select></label>
+        <label><span data-label="minimum"></span><input name="salary" type="number" min="0" max="999999999999"></label>
+        <label><span data-label="shift"></span><select name="shift"><option value="" data-label="any"></option><option value="kunduz" data-label="kunduz"></option><option value="kechki" data-label="kechki"></option><option value="tungi" data-label="tungi"></option></select></label>
+        <button data-label="search"></button>
+      </form>
+      <div id="results" class="list" aria-live="polite"></div>
+    </section>
+    <section id="employer" hidden>
+      <h2 data-label="post"></h2>
+      <p id="employer-status" role="status"></p>
+      <form id="listing">
+        <label><span data-label="title"></span><input name="title" maxlength="100" required></label>
+        <label><span data-label="company"></span><input name="employer" maxlength="100" required></label>
+        <label><span data-label="district"></span><select name="district" required disabled><option value="" data-label="selectDistrict" disabled selected></option></select></label>
+        <label><span data-label="salary"></span><input name="salary" type="number" min="1" max="999999999999" required></label>
+        <label><span data-label="shift"></span><select name="shift"><option value="kunduz" data-label="kunduz"></option><option value="kechki" data-label="kechki"></option><option value="tungi" data-label="tungi"></option></select></label>
+        <label><span data-label="hours"></span><input name="hours" maxlength="80" placeholder="16:00–22:00" required></label>
+        <label class="wide"><span data-label="contact"></span><input name="contact" maxlength="250" required></label>
+        <button data-label="publish" disabled></button>
+      </form>
+      <h2 data-label="mine"></h2>
+      <div id="my-jobs" class="list" aria-live="polite"></div>
+    </section>
+  </main>
+</body>
+</html>
