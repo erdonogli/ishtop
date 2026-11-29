@@ -188,7 +188,7 @@ def handle_update(token, app_url, update):
         elif command == '/inbox':
             buttons, title = [[miniapp_button(app_url, inbox, 'inbox')]], inbox
         else:
-            buttons, title = [[miniapp_button(app_url, open_app)]], 'Ish Top'
+            buttons, title = [[miniapp_button(app_url, open_app)]], 'Ish Top\n/language · /settings · /inbox'
         telegram(token, 'sendMessage', chat_id=owner, text=title, reply_markup=json.dumps({'inline_keyboard': buttons}))
         return
     try:

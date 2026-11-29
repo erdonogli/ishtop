@@ -4,7 +4,7 @@ import sqlite3
 from contextlib import contextmanager
 
 from districts import LANGUAGES
-from job_store import database
+from job_store import company_profile, database
 
 
 @contextmanager
@@ -89,11 +89,25 @@ def conversations(owner):
         connection.row_factory = sqlite3.Row
         rows = connection.execute('''SELECT a.id, a.title,
             CASE WHEN a.applicant = ? THEN a.company ELSE a.applicant_name END AS contact,
+            a.applicant = ? AS can_view_employer,
             (SELECT COUNT(*) FROM messages m WHERE m.application = a.id AND m.recipient = ? AND m.seen = 0) AS unread,
             (SELECT body FROM messages m WHERE m.application = a.id ORDER BY m.id DESC LIMIT 1) AS preview
             FROM applications a WHERE a.applicant = ? OR a.employer = ?
-            ORDER BY (SELECT MAX(m.id) FROM messages m WHERE m.application = a.id) DESC''', (owner,) * 4)
+            ORDER BY (SELECT MAX(m.id) FROM messages m WHERE m.application = a.id) DESC''', (owner,) * 5)
         return [dict(row) for row in rows]
+
+
+def conversation_employer(owner, thread, photo=False):
+    with inbox_database() as connection:
+        if photo:
+            return connection.execute('''SELECT f.mime, f.content FROM applications a JOIN profile_files f
+                ON f.owner = a.employer AND f.kind = 'logo' WHERE a.id = ? AND a.applicant = ?''',
+                                      (thread, owner)).fetchone()
+        row = connection.execute('''SELECT a.company, d.details, EXISTS(
+            SELECT 1 FROM profile_files f WHERE f.owner = a.employer AND f.kind = 'logo'
+            ) FROM applications a LEFT JOIN profile_details d ON d.owner = a.employer
+            WHERE a.id = ? AND a.applicant = ?''', (thread, owner)).fetchone()
+    return company_profile(row[1], row[2], row[0]) if row else None
 
 
 def participant(connection, owner, thread):

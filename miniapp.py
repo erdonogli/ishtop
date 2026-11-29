@@ -7,7 +7,7 @@ from socketserver import ThreadingMixIn
 from urllib.parse import parse_qs, parse_qsl
 from wsgiref.simple_server import WSGIServer, make_server
 
-from conversations import (acknowledge_notice, apply_for_job, bot_bridge_key, conversations, get_language,
+from conversations import (acknowledge_notice, apply_for_job, bot_bridge_key, conversation_employer, conversations, get_language,
                            pending_notifications, read_thread, send_message, set_language)
 from districts import DISTRICTS, LANGUAGES
 from job_store import (ROLE_FILES, ROOT, UPLOADS, candidates, close_job, employer_for_job, employer_photo_for_job,
@@ -63,10 +63,16 @@ def inbox_response(path, method, owner, environ, respond):
     try:
         if method == 'GET' and path == '/api/inbox':
             return respond(200, conversations(owner))
-        if method == 'GET' and path == '/api/thread':
+        if method == 'GET' and path in ('/api/thread', '/api/thread-employer', '/api/thread-employer-photo'):
             query = parse_qs(environ.get('QUERY_STRING', ''))
             thread = positive_id(int(query.get('id', ['0'])[0]))
-            return respond(200, read_thread(owner, thread))
+            if path == '/api/thread':
+                return respond(200, read_thread(owner, thread))
+            photo = path == '/api/thread-employer-photo'
+            company = conversation_employer(owner, thread, photo)
+            if company is None:
+                return respond(404, {'error': 'unavailable'})
+            return respond(200, company[1], company[0]) if photo else respond(200, company)
         if method != 'POST':
             return respond(404, {'error': 'missing'})
         payload = request_json(environ)
@@ -125,7 +131,7 @@ def application(environ, start_response):
     token = os.environ.get('ISH_YAQIN_BOT_TOKEN')
     if path == '/api/bot' and method == 'POST':
         return bot_bridge(environ, respond, token)
-    inbox_paths = ('/api/inbox', '/api/thread', '/api/apply', '/api/language')
+    inbox_paths = ('/api/inbox', '/api/thread', '/api/apply', '/api/language', '/api/thread-employer', '/api/thread-employer-photo')
     if path in inbox_paths:
         try:
             owner = telegram_user(environ.get('HTTP_X_TELEGRAM_INIT_DATA', ''), token)
@@ -195,7 +201,7 @@ def application(environ, start_response):
 
     try:
         length = int(environ.get('CONTENT_LENGTH') or '0')
-        limit = 4 * 1024 * 1024 if path == '/api/profile-details' else 8192
+        limit = {'/api/profile-details': 4 * 1024 * 1024, '/api/jobs': 24576}.get(path, 8192)
         if not 0 < length <= limit:
             raise ValueError('Invalid payload size')
         payload = json.loads(environ['wsgi.input'].read(length))

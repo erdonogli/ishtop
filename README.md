@@ -55,6 +55,8 @@ Job seekers can save their display name, bio, residential district, experience, 
 
 The bot supports `/ish Chilonzor | 3000000 | kechki` for quick searches, `/language` and `/settings` to update account preferences directly in chat, and `/inbox` to open conversations. In the Mini App, a job seeker can apply to employer-posted vacancies with an optional note. This opens a private conversation with the job poster. The Inbox shows unread messages. The running bot forwards application and message notifications to each recipient’s Telegram chat. Recipients must first start the bot to receive its messages. Listings curated in `jobs.json` use their existing application contact.
 
+Job cards show a preview. Open a card to read the full vacancy or apply. Job seekers can filter by multiple districts, experience requirement, employment type, pay, and shift. Job posters set the experience requirement, employment type, and description when posting. Older listings with no experience or employment type are included when that filter is set to Any. Applicants can open the company profile from the job or the related Inbox conversation, including after the job closes.
+
 ## Add curated vacancies
 
 Each object in `jobs.json` needs the fields below. Insert confirmed open jobs at the top and remove vacancies when they close. Use a public application URL or a contact the employer has approved for publication. Changes are picked up at the next search.

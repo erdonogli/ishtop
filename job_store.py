@@ -238,9 +238,13 @@ def employer_for_job(job_id):
     if row is None:
         return None
     listing, details, photo = row
+    return company_profile(details, photo, json.loads(listing)['employer'])
+
+
+def company_profile(details, photo, fallback):
     stored = json.loads(details) if details else {}
     company = {key: stored[key] for key in COMPANY_FIELDS if stored.get(key)}
-    company.setdefault('company', json.loads(listing)['employer'])
+    company.setdefault('company', fallback)
     return dict(company, employer_photo=bool(photo))
 
 
@@ -268,6 +272,16 @@ def post_job(owner, data):
     if type(salary) is not int or not 0 < salary <= 999_999_999_999 or shift not in SHIFTS:
         raise ValueError('Invalid salary or shift')
     listing.update(salary=salary, shift=shift)
+    description = data.get('description', '')
+    if not isinstance(description, str) or len(description.strip()) > 3000:
+        raise ValueError('Invalid job description')
+    listing['description'] = description.strip()
+    for field, options in (('experience', ('required', 'none')), ('work_time', ('full', 'part'))):
+        value = data.get(field)
+        if value is not None and value not in options:
+            raise ValueError(f'Invalid {field}')
+        if value is not None:
+            listing[field] = value
     with database() as connection:
         connection.execute('INSERT INTO jobs (owner, listing) VALUES (?, ?)',
                            (owner, json.dumps(listing, ensure_ascii=False)))

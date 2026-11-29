@@ -7,6 +7,8 @@ const translations = {
     sharedProfile: 'Profilingiz ish beruvchilarga ko‘rinadi.', privateProfile: 'Profilingiz yashirin. Uni ish beruvchilarga ko‘rsatish uchun tahrirlash bo‘limida ulashishni yoqing.',
     displayName: 'Ism', lookingFor: 'Qanday ish izlayapsiz?', homeDistrict: 'Yashash tumani', outside: 'Toshkent shahridan tashqarida',
     bio: 'O‘zingiz haqingizda', experience: 'Avvalgi ish tajribasi', photoUpload: 'Profil rasmini tanlang',
+    experienceFilter: 'Ish tajribasi', anyExperience: 'Barchasi', experienceRequired: 'Tajriba kerak', noExperience: 'Tajriba shart emas',
+    workTime: 'Bandlik turi', anyWorkTime: 'Barchasi', fullTime: 'To‘liq stavka', partTime: 'Yarim stavka', backToJobs: 'Vakansiyalarga qaytish',
     addJob: 'Ish qo‘shish', years: 'Ishlagan yillaringiz', jobDetails: 'Ish tafsilotlari', skills: 'Ko‘nikmalar',
     addSkill: 'Ko‘nikma qo‘shish', skillName: 'Ko‘nikma', add: 'Qo‘shish', dismiss: 'Yopish', duplicateSkill: 'Bu ko‘nikma allaqachon qo‘shilgan.',
     saveExperienceHint: 'O‘zgarishlarni saqlash uchun “Profilni saqlash” tugmasini bosing.',
@@ -37,6 +39,8 @@ const translations = {
     sharedProfile: 'Ваш профиль виден работодателям.', privateProfile: 'Ваш профиль скрыт. Чтобы показать его работодателям, включите видимость при редактировании.',
     displayName: 'Имя', lookingFor: 'Какую работу вы ищете?', homeDistrict: 'Район проживания', outside: 'За пределами Ташкента',
     bio: 'О себе', experience: 'Предыдущий опыт работы', photoUpload: 'Выберите фото профиля',
+    experienceFilter: 'Опыт работы', anyExperience: 'Любой', experienceRequired: 'Требуется опыт', noExperience: 'Без опыта',
+    workTime: 'Занятость', anyWorkTime: 'Любая', fullTime: 'Полная занятость', partTime: 'Частичная занятость', backToJobs: 'К вакансиям',
     addJob: 'Добавить работу', years: 'Годы работы', jobDetails: 'Описание работы', skills: 'Навыки',
     addSkill: 'Добавить навык', skillName: 'Навык', add: 'Добавить', dismiss: 'Закрыть', duplicateSkill: 'Этот навык уже добавлен.',
     saveExperienceHint: 'Нажмите «Сохранить профиль», чтобы сохранить изменения.',
@@ -67,6 +71,8 @@ const translations = {
     sharedProfile: 'Your profile is visible to job posters.', privateProfile: 'Your profile is private. Edit your profile to share it with job posters.',
     displayName: 'Display name', lookingFor: 'What job are you looking for?', homeDistrict: 'District you live in', outside: 'Outside Tashkent city',
     bio: 'Bio', experience: 'Previous work experience', photoUpload: 'Choose profile photo',
+    experienceFilter: 'Experience', anyExperience: 'Any experience', experienceRequired: 'Experience required', noExperience: 'No experience required',
+    workTime: 'Employment type', anyWorkTime: 'Any employment type', fullTime: 'Full-time', partTime: 'Part-time', backToJobs: 'Back to jobs',
     addJob: 'Add job', years: 'Years worked', jobDetails: 'Job details', skills: 'Skills',
     addSkill: 'Add skill', skillName: 'Skill', add: 'Add', dismiss: 'Close', duplicateSkill: 'You’ve already added this skill.',
     saveExperienceHint: 'Tap Save profile to keep your changes.',
@@ -125,6 +131,10 @@ const profileSummary = document.querySelector('#profile-summary');
 const themeSetting = document.querySelector('#theme-setting');
 const themeSelect = document.querySelector('#theme');
 const filters = document.querySelector('#filters');
+const districtOptions = document.querySelector('#district-options');
+const districtSelection = document.querySelector('#district-selection');
+const jobDetail = document.querySelector('#job-detail');
+const jobDescription = document.querySelector('#job-description');
 const listing = document.querySelector('#listing');
 const results = document.querySelector('#results');
 const mine = document.querySelector('#my-jobs');
@@ -166,6 +176,7 @@ let notice = '';
 let searchVersion = 0;
 let candidateVersion = 0;
 let companyVersion = 0;
+let selectedJob = null;
 let districts = {};
 const t = key => translations[currentLanguage][key];
 
@@ -198,59 +209,120 @@ function employerLogo(container, jobId) {
   container.append(image);
 }
 
-async function openCompany(job) {
+async function openCompany(job, thread) {
   const version = ++companyVersion;
   companyPreview.textContent = t('loading');
   companyDialog.showModal();
   try {
-    const company = await api(`/api/employer?job=${encodeURIComponent(job.id)}`);
+    const path = thread ? `/api/thread-employer?id=${thread}` : `/api/employer?job=${encodeURIComponent(job.id)}`;
+    const company = await api(path);
     if (version !== companyVersion || !companyDialog.open) return;
     companyPreview.replaceChildren();
-    if (company.employer_photo) employerLogo(companyPreview, job.id);
+    if (company.employer_photo && !thread) employerLogo(companyPreview, job.id);
+    if (company.employer_photo && thread) showThreadLogo(thread, version);
     companySummary(companyPreview, company);
   } catch (error) {
     if (version === companyVersion) companyPreview.textContent = t(error.message) || t('error');
   }
 }
 
+async function showThreadLogo(thread, version) {
+  try {
+    const response = await fetch(`/api/thread-employer-photo?id=${thread}`, {
+      headers: {'X-Telegram-Init-Data': telegram.initData},
+    });
+    if (!response.ok) return;
+    const blob = await response.blob();
+    if (version !== companyVersion || !companyDialog.open) return;
+    const image = document.createElement('img');
+    image.className = 'employer-logo';
+    image.alt = '';
+    companyPreview.prepend(image);
+    setImage(image, blob);
+  } catch {
+    // The company profile remains usable if its optional image cannot load.
+  }
+}
+
 companyDialog.querySelector('[data-dismiss]').onclick = () => companyDialog.close();
+
+function jobEmployer(container, job, linked) {
+  const district = districts[job.district]?.[currentLanguage] ?? job.district;
+  if (!linked || !job.accepts_application) {
+    append(container, 'p', `${job.employer} · ${district}`);
+    return;
+  }
+  const employer = append(container, 'div', '');
+  employer.className = 'employer-row';
+  if (job.employer_photo) employerLogo(employer, job.id);
+  const name = append(employer, 'button', job.employer);
+  name.type = 'button';
+  name.className = 'employer-link';
+  name.onclick = () => openCompany(job);
+  append(employer, 'span', `· ${district}`);
+}
+
+function jobTags(container, job) {
+  if (!job.experience && !job.work_time) return;
+  const tags = append(container, 'div', '');
+  tags.className = 'job-tags';
+  if (job.experience) append(tags, 'span', t(job.experience === 'required' ? 'experienceRequired' : 'noExperience'));
+  if (job.work_time) append(tags, 'span', t(job.work_time === 'full' ? 'fullTime' : 'partTime'));
+}
+
+function renderJobDetails(job) {
+  jobDescription.replaceChildren();
+  append(jobDescription, 'h2', job.title);
+  jobEmployer(jobDescription, job, true);
+  jobTags(jobDescription, job);
+  append(jobDescription, 'p', `${Number(job.salary).toLocaleString(currentLanguage)} ${t('unit')}`);
+  append(jobDescription, 'p', `${t(job.shift)} · ${job.hours}`);
+  if (job.description) {
+    append(jobDescription, 'h3', t('jobDetails'));
+    append(jobDescription, 'p', job.description).className = 'candidate-copy';
+  }
+  const handle = /^@[a-zA-Z0-9_]{5,32}$/.test(job.contact);
+  if (handle || /^https:\/\/[^\s]+$/i.test(job.contact)) {
+    const link = append(jobDescription, 'a', t('apply'));
+    link.href = handle ? `https://t.me/${job.contact.slice(1)}` : job.contact;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  } else {
+    append(jobDescription, 'p', `${t('apply')}: ${job.contact}`);
+  }
+  if (role === 'employee' && telegram?.initData && job.accepts_application && window.inboxUI) {
+    const apply = append(jobDescription, 'button', t('applyNow'));
+    apply.type = 'button';
+    apply.className = 'apply-action';
+    apply.onclick = () => window.inboxUI.apply(job);
+  }
+}
+
+function openJob(job) {
+  selectedJob = job;
+  renderView();
+  document.querySelector('#jobs-back').focus();
+  window.scrollTo(0, 0);
+}
 
 function cards(container, jobs, owned = false) {
   container.replaceChildren();
   if (!jobs.length) container.textContent = t(owned ? 'emptyMine' : 'empty');
   for (const job of jobs) {
     const card = append(container, 'article', '');
-    append(card, 'h3', job.title);
-    const district = districts[job.district]?.[currentLanguage] ?? job.district;
-    if (!owned && job.accepts_application) {
-      const employer = append(card, 'div', '');
-      employer.className = 'employer-row';
-      if (job.employer_photo) employerLogo(employer, job.id);
-      const name = append(employer, 'button', job.employer);
-      name.type = 'button';
-      name.className = 'employer-link';
-      name.onclick = () => openCompany(job);
-      append(employer, 'span', `· ${district}`);
-    } else {
-      append(card, 'p', `${job.employer} · ${district}`);
+    const heading = append(card, 'h3', owned ? job.title : '');
+    if (!owned) {
+      card.className = 'job-card';
+      const button = append(heading, 'button', job.title);
+      button.type = 'button';
+      button.className = 'job-title-button';
+      button.onclick = () => openJob(job);
+      card.onclick = event => { if (!event.target.closest('button, a')) openJob(job); };
     }
+    jobEmployer(card, job, !owned);
     append(card, 'p', `${Number(job.salary).toLocaleString(currentLanguage)} ${t('unit')}`);
-    append(card, 'p', `${t(job.shift)} · ${job.hours}`);
-    const handle = /^@[a-zA-Z0-9_]{5,32}$/.test(job.contact);
-    if (handle || /^https:\/\/[^\s]+$/i.test(job.contact)) {
-      const link = append(card, 'a', t('apply'));
-      link.href = handle ? `https://t.me/${job.contact.slice(1)}` : job.contact;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-    } else {
-      append(card, 'p', `${t('apply')}: ${job.contact}`);
-    }
-    if (!owned && role === 'employee' && telegram?.initData && job.accepts_application && window.inboxUI) {
-      const apply = append(card, 'button', t('applyNow'));
-      apply.type = 'button';
-      apply.className = 'apply-action';
-      apply.onclick = () => window.inboxUI.apply(job);
-    }
+    jobTags(card, job);
+    if (!owned && job.description) append(card, 'p', job.description).className = 'job-excerpt';
     if (owned) {
       const button = append(card, 'button', t('close'));
       button.onclick = async () => {
@@ -273,16 +345,20 @@ async function searchJobs() {
   const version = ++searchVersion;
   results.textContent = t('loading');
   const values = new FormData(filters);
-  const district = values.get('district');
-  const shift = values.get('shift');
   try {
     const jobs = await api('/api/jobs');
     if (version !== searchVersion) return;
-    cards(results, jobs.filter(job => (!district || job.district === district)
-      && job.salary >= Number(values.get('salary')) && (!shift || shift === job.shift)));
+    cards(results, jobs.filter(job => matchesJob(job, values)));
   } catch {
     if (version === searchVersion) results.textContent = t('error');
   }
+}
+
+function matchesJob(job, values) {
+  const selected = values.getAll('district');
+  return (!selected.length || selected.includes(job.district))
+    && job.salary >= Number(values.get('salary'))
+    && ['shift', 'experience', 'work_time'].every(key => !values.get(key) || job[key] === values.get(key));
 }
 
 function setNotice(key) {
@@ -578,9 +654,12 @@ async function searchCandidates() {
 
 function renderView() {
   const inboxOpen = window.inboxUI?.active();
+  const showJob = !settingsOpen && !inboxOpen && role === 'employee' && selectedJob;
   document.querySelector('#settings').hidden = !settingsOpen;
-  document.querySelector('#employee').hidden = settingsOpen || inboxOpen || role !== 'employee';
+  document.querySelector('#employee').hidden = settingsOpen || inboxOpen || role !== 'employee' || Boolean(showJob);
   document.querySelector('#employer').hidden = settingsOpen || inboxOpen || role !== 'employer';
+  jobDetail.hidden = !showJob;
+  if (showJob) renderJobDetails(selectedJob);
   const showSummary = settingsOpen && Boolean(role) && !profileEditing;
   profileSummary.hidden = !showSummary;
   themeSetting.hidden = !showSummary;
@@ -594,7 +673,7 @@ function renderView() {
   companyFields.hidden = companyFields.disabled = role !== 'employer';
   if (!detailsForm.hidden) renderOwnFiles();
   if (showSummary) renderProfileSummary();
-  if (!settingsOpen && !inboxOpen && role === 'employee') searchJobs();
+  if (!settingsOpen && !inboxOpen && role === 'employee' && !showJob) searchJobs();
   if (!settingsOpen && !inboxOpen && role === 'employer') {
     if (!listing.elements.employer.value && details.company) listing.elements.employer.value = details.company;
     showMine();
@@ -618,6 +697,10 @@ function renderLanguage() {
   for (const option of document.querySelectorAll('[name="district"] option[value]:not([value=""])')) {
     if (districts[option.value]) option.textContent = districts[option.value][currentLanguage];
   }
+  for (const label of districtOptions.querySelectorAll('[data-district]')) {
+    label.textContent = districts[label.dataset.district][currentLanguage];
+  }
+  showDistrictSelection();
   setNotice(notice);
   renderView();
 }
@@ -637,6 +720,7 @@ language.onchange = async () => {
 };
 function openSettings() {
   window.inboxUI?.close();
+  selectedJob = null;
   settingsOpen = true;
   profileEditing = !role;
   if (!role) profileForm.elements.role.value = '';
@@ -651,6 +735,7 @@ document.querySelector('#home').onclick = () => {
     return;
   }
   window.inboxUI?.close();
+  selectedJob = null;
   settingsOpen = false;
   profileNotice = '';
   renderView();
@@ -720,7 +805,23 @@ detailsForm.onsubmit = async event => {
     renderView();
   }
 };
-filters.onsubmit = event => { event.preventDefault(); searchJobs(); };
+document.querySelector('#jobs-back').onclick = () => {
+  selectedJob = null;
+  renderView();
+  filters.querySelector('summary').focus();
+};
+filters.onsubmit = event => {
+  event.preventDefault();
+  filters.querySelector('details').open = false;
+  searchJobs();
+};
+
+function showDistrictSelection() {
+  const values = new FormData(filters).getAll('district');
+  districtSelection.textContent = values.length ? values.map(id => districts[id][currentLanguage]).join(', ') : t('allDistricts');
+}
+
+districtOptions.onchange = showDistrictSelection;
 listing.hidden = !telegram?.initData;
 if (listing.hidden) {
   notice = 'telegram';
@@ -778,9 +879,18 @@ loadProfile();
 async function loadDistricts() {
   try {
     districts = await api('/api/districts');
-    for (const select of document.querySelectorAll('[name="district"]')) {
+    for (const select of document.querySelectorAll('select[name="district"]')) {
       for (const id of Object.keys(districts)) select.add(new Option('', id));
       select.disabled = false;
+    }
+    for (const id of Object.keys(districts)) {
+      const label = append(districtOptions, 'label', '');
+      label.className = 'check';
+      const checkbox = append(label, 'input', '');
+      checkbox.type = 'checkbox';
+      checkbox.name = 'district';
+      checkbox.value = id;
+      append(label, 'span', '').dataset.district = id;
     }
     if (details.district) detailsForm.elements.district.value = details.district;
     listing.querySelector('button').disabled = false;

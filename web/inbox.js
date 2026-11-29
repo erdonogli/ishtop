@@ -22,6 +22,7 @@ const inboxScreen = document.querySelector('#inbox-screen');
 const threadList = document.querySelector('#threads');
 const threadScreen = document.querySelector('#thread-screen');
 const threadTitle = document.querySelector('#thread-title');
+const threadCompany = document.querySelector('#thread-company');
 const unreadBadge = document.querySelector('#unread');
 const messageList = document.querySelector('#messages');
 const messageForm = document.querySelector('#message-form');
@@ -67,6 +68,8 @@ async function refreshInbox() {
     const item = items.find(entry => entry.id === thread);
     if (!item) throw new Error('unavailable');
     threadTitle.textContent = `${item.title} · ${item.contact || t('applicant')}`;
+    threadCompany.hidden = !item.can_view_employer;
+    threadCompany.onclick = () => openCompany(null, thread);
     const messages = await api(`/api/thread?id=${thread}`);
     if (version !== inboxVersion) return;
     const signature = `${currentLanguage}:${messages.at(-1)?.id}`;
@@ -97,6 +100,7 @@ function selectThread(thread, confirmed = false) {
   threadList.hidden = Boolean(thread);
   threadScreen.hidden = !thread;
   threadTitle.textContent = '';
+  threadCompany.hidden = true;
   messageList.textContent = '';
   messageForm.reset();
   refreshInbox();
@@ -104,6 +108,7 @@ function selectThread(thread, confirmed = false) {
 
 function openInbox(thread = null, confirmed = false) {
   settingsOpen = false;
+  selectedJob = null;
   profileNotice = '';
   inboxOpen = true;
   inboxScreen.hidden = false;
