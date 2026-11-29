@@ -4,11 +4,12 @@ import os
 import time
 from http import HTTPStatus
 from socketserver import ThreadingMixIn
-from urllib.parse import parse_qsl
+from urllib.parse import parse_qs, parse_qsl
 from wsgiref.simple_server import WSGIServer, make_server
 
 from districts import DISTRICTS, LANGUAGES
-from job_store import ROOT, close_job, list_jobs, post_job, profile_role, save_profile_role
+from job_store import (ROOT, UPLOADS, candidates, close_job, list_jobs, post_job, profile_details,
+                       profile_file, profile_role, save_profile_details, save_profile_role)
 
 
 ASSETS = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'),
@@ -37,7 +38,7 @@ def telegram_user(init_data, token):
 
 
 def application(environ, start_response):
-    def respond(status, body, mime='application/json'):
+    def respond(status, body, mime='application/json', extra_headers=()):
         if mime == 'application/json':
             body = json.dumps(body, ensure_ascii=False).encode()
         start_response(f'{status} {HTTPStatus(status).phrase}', [
@@ -45,6 +46,7 @@ def application(environ, start_response):
             ('Content-Length', str(len(body))),
             ('Cache-Control', 'no-store'),
             ('X-Content-Type-Options', 'nosniff'),
+            *extra_headers,
         ])
         return [body]
 
@@ -58,9 +60,9 @@ def application(environ, start_response):
             return respond(200, list_jobs())
         if path == '/api/districts':
             return respond(200, {key: dict(zip(LANGUAGES, labels)) for key, labels in DISTRICTS.items()})
-        if path not in ('/api/my-jobs', '/api/profile'):
+        if path not in ('/api/my-jobs', '/api/profile', '/api/candidates', '/api/profile-file'):
             return respond(404, {'error': 'missing'})
-    elif method != 'POST' or path not in ('/api/jobs', '/api/close', '/api/profile'):
+    elif method != 'POST' or path not in ('/api/jobs', '/api/close', '/api/profile', '/api/profile-details'):
         return respond(404, {'error': 'missing'})
 
     try:
@@ -68,22 +70,43 @@ def application(environ, start_response):
                               os.environ.get('ISH_YAQIN_BOT_TOKEN'))
     except ValueError:
         return respond(401, {'error': 'telegram'})
+    role = profile_role(owner)
     if path == '/api/profile' and method == 'GET':
-        return respond(200, {'role': profile_role(owner)})
-    if path != '/api/profile' and profile_role(owner) != 'employer':
+        return respond(200, {'role': role, 'details': profile_details(owner)})
+    if path not in ('/api/profile', '/api/profile-details', '/api/profile-file') and role != 'employer':
         return respond(403, {'error': 'posterOnly'})
     if method == 'GET':
+        if path in ('/api/candidates', '/api/profile-file'):
+            query = parse_qs(environ.get('QUERY_STRING', ''))
+            if path == '/api/candidates':
+                return respond(200, candidates(query.get('q', [''])[0][:160].strip().casefold()))
+            kind = query.get('kind', [''])[0]
+            candidate = query.get('candidate', [''])[0]
+            if kind not in UPLOADS or (candidate and (not candidate.isdecimal() or len(candidate) > 18)):
+                return respond(400, {'error': 'invalid'})
+            if candidate and role != 'employer':
+                return respond(403, {'error': 'posterOnly'})
+            uploaded = profile_file(owner, kind, int(candidate) if candidate else None)
+            if uploaded is None:
+                return respond(404, {'error': 'missing'})
+            mime, content = uploaded
+            headers = [('Content-Disposition', 'attachment; filename="cv.pdf"')] if kind == 'cv' else []
+            return respond(200, content, mime, headers)
         return respond(200, list_jobs(owner))
 
     try:
         length = int(environ.get('CONTENT_LENGTH') or '0')
-        if not 0 < length <= 8192:
+        limit = 4 * 1024 * 1024 if path == '/api/profile-details' else 8192
+        if not 0 < length <= limit:
             raise ValueError('Invalid payload size')
         payload = json.loads(environ['wsgi.input'].read(length))
         if path == '/api/profile':
             role = payload.get('role') if isinstance(payload, dict) else None
             save_profile_role(owner, role)
             return respond(200, {'role': role})
+        if path == '/api/profile-details':
+            save_profile_details(owner, role, payload)
+            return respond(200, profile_details(owner))
         if path == '/api/jobs':
             post_job(owner, payload)
             return respond(201, {'ok': True})

@@ -33,6 +33,22 @@
         <button data-label="save"></button>
         <button type="button" id="back" data-label="back" hidden></button>
       </form>
+      <form id="profile-details" hidden>
+        <fieldset id="seeker-fields" class="wide">
+          <label><span data-label="displayName"></span><input name="name" maxlength="100" autocomplete="name"></label>
+          <label><span data-label="lookingFor"></span><input name="looking_for" maxlength="160"></label>
+          <label><span data-label="homeDistrict"></span><select name="district"><option value="" data-label="selectDistrict"></option><option value="outside" data-label="outside"></option></select></label>
+          <label><span data-label="bio"></span><textarea name="bio" maxlength="1000" rows="3"></textarea></label>
+          <label><span data-label="experience"></span><textarea name="experience" maxlength="2000" rows="4"></textarea></label>
+          <label><span data-label="photoUpload"></span><input name="photo" type="file" accept="image/jpeg,image/png"></label>
+          <div id="own-photo" class="attachment"></div>
+          <label><span data-label="cvUpload"></span><input name="cv" type="file" accept="application/pdf"></label>
+          <div id="own-cv" class="attachment"></div>
+          <label class="check"><input name="visible" type="checkbox"><span data-label="visibility"></span></label>
+        </fieldset>
+        <label id="company-field" class="wide"><span data-label="company"></span><input name="company" maxlength="120" autocomplete="organization"></label>
+        <button data-label="saveProfile"></button>
+      </form>
     </section>
     <section id="employee" hidden>
       <h2 data-label="browse"></h2>
@@ -59,6 +75,12 @@
       </form>
       <h2 data-label="mine"></h2>
       <div id="my-jobs" class="list" aria-live="polite"></div>
+      <h2 data-label="candidates"></h2>
+      <form id="candidate-search">
+        <label><span data-label="candidateQuery"></span><input name="q" maxlength="160"></label>
+        <button data-label="searchCandidates"></button>
+      </form>
+      <div id="candidate-results" class="list" aria-live="polite"></div>
     </section>
   </main>
 </body>

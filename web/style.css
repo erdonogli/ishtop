@@ -13,9 +13,9 @@ main { max-width: 44rem; margin: auto; padding: 1.25rem 1rem 3rem; }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
 h1 { margin: 0; font-size: 1.9rem; letter-spacing: -.04em; }
 h2 { margin: 1.35rem 0 .75rem; font-size: 1.15rem; }
-button, input, select { font: inherit; border-radius: .65rem; padding: .7rem; min-height: 44px; }
-input, select { border: 1px solid var(--border); background: var(--surface); color: inherit; }
-input, form select { width: 100%; }
+button, input, select, textarea { font: inherit; border-radius: .65rem; padding: .7rem; min-height: 44px; }
+input, select, textarea { border: 1px solid var(--border); background: var(--surface); color: inherit; }
+input, form select, textarea { width: 100%; }
 button { border: 1px solid transparent; background: var(--accent); color: #fff; cursor: pointer; font-weight: 650; }
 button:disabled { opacity: .55; cursor: default; }
 #profile, #back { background: var(--surface); color: #18382e; border-color: var(--border); }
@@ -30,3 +30,11 @@ article { overflow-wrap: anywhere; }
 article h3, article p { margin: 0 0 .45rem; }
 article button { margin-top: .3rem; }
 [role="status"]:empty { display: none; }
+fieldset { display: grid; gap: .75rem; padding: 0; margin: 0; min-width: 0; border: 0; }
+fieldset[hidden] { display: none; }
+.check { display: flex; align-items: center; gap: .6rem; }
+.check input { width: auto; }
+#profile-details { margin-top: .75rem; }
+.attachment:empty { display: none; }
+.attachment img { display: block; width: 5rem; height: 5rem; object-fit: cover; border-radius: .6rem; margin-bottom: .5rem; }
+.candidate-copy { white-space: pre-wrap; }

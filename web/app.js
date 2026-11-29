@@ -2,6 +2,13 @@ const translations = {
   uz: {
     language: 'Til', choose: 'Rolni tanlang', employee: 'Ish izlovchi', employer: 'Ish beruvchi',
     profile: 'Profil', settings: 'Profil sozlamalari', role: 'Rol', save: 'Saqlash', back: 'Orqaga',
+    displayName: 'Ism', lookingFor: 'Qanday ish izlayapsiz?', homeDistrict: 'Yashash tumani', outside: 'Toshkent shahridan tashqarida',
+    bio: 'O‘zingiz haqingizda', experience: 'Avvalgi ish tajribasi', photoUpload: 'Surat (JPG/PNG, 512 KB gacha)',
+    cvUpload: 'Rezyume (PDF, 2 MB gacha)', visibility: 'Profilim, suratim va rezyumemni ish beruvchilarga ko‘rsatish',
+    saveProfile: 'Profilni saqlash', savedProfile: 'Profil saqlandi.', candidates: 'Ish izlovchilar',
+    candidateQuery: 'Lavozim, ism yoki tajriba', searchCandidates: 'Nomzodlarni qidirish', noCandidates: 'Nomzod topilmadi.',
+    viewPhoto: 'Suratni ko‘rish', downloadCv: 'Rezyumeni yuklab olish', removeFile: 'Olib tashlash',
+    uploadInvalid: 'Fayl turi yoki hajmini tekshiring. Ochiq profil uchun ism va izlayotgan ishni kiriting.',
     posterOnly: 'E’lonlarni boshqarish uchun profil sozlamalarida Ish beruvchi rolini tanlang.',
     browse: 'Toshkent shahridagi ishlar', district: 'Toshkent shahri tumani', allDistricts: 'Barcha tumanlar', selectDistrict: 'Tumanni tanlang', minimum: 'Eng kam maosh (so‘m/oy)', shift: 'Smena',
     any: 'Barcha smenalar', kunduz: 'Kunduzgi', kechki: 'Kechki', tungi: 'Tungi', search: 'Qidirish',
@@ -15,6 +22,13 @@ const translations = {
   ru: {
     language: 'Язык', choose: 'Выберите роль', employee: 'Соискатель', employer: 'Работодатель',
     profile: 'Профиль', settings: 'Настройки профиля', role: 'Роль', save: 'Сохранить', back: 'Назад',
+    displayName: 'Имя', lookingFor: 'Какую работу вы ищете?', homeDistrict: 'Район проживания', outside: 'За пределами Ташкента',
+    bio: 'О себе', experience: 'Предыдущий опыт работы', photoUpload: 'Фото (JPG/PNG, до 512 КБ)',
+    cvUpload: 'Резюме (PDF, до 2 МБ)', visibility: 'Показывать мой профиль, фото и резюме работодателям',
+    saveProfile: 'Сохранить профиль', savedProfile: 'Профиль сохранён.', candidates: 'Соискатели',
+    candidateQuery: 'Должность, имя или опыт', searchCandidates: 'Найти соискателей', noCandidates: 'Подходящих соискателей нет.',
+    viewPhoto: 'Посмотреть фото', downloadCv: 'Скачать резюме', removeFile: 'Удалить',
+    uploadInvalid: 'Проверьте формат и размер файлов. Для видимого профиля укажите имя и желаемую работу.',
     posterOnly: 'Чтобы управлять вакансиями, выберите роль работодателя в настройках профиля.',
     browse: 'Вакансии в Ташкенте', district: 'Район Ташкента', allDistricts: 'Все районы', selectDistrict: 'Выберите район', minimum: 'Минимальная зарплата (сум/мес.)', shift: 'Смена',
     any: 'Любая смена', kunduz: 'Дневная', kechki: 'Вечерняя', tungi: 'Ночная', search: 'Найти',
@@ -28,6 +42,13 @@ const translations = {
   en: {
     language: 'Language', choose: 'Choose a role', employee: 'Job seeker', employer: 'Job poster',
     profile: 'Profile', settings: 'Profile settings', role: 'Role', save: 'Save', back: 'Back',
+    displayName: 'Display name', lookingFor: 'What job are you looking for?', homeDistrict: 'District you live in', outside: 'Outside Tashkent city',
+    bio: 'Bio', experience: 'Previous work experience', photoUpload: 'Photo (JPG/PNG, up to 512 KB)',
+    cvUpload: 'CV (PDF, up to 2 MB)', visibility: 'Show my profile, photo, and CV to job posters',
+    saveProfile: 'Save profile', savedProfile: 'Profile saved.', candidates: 'Job seekers',
+    candidateQuery: 'Job title, name, or experience', searchCandidates: 'Find candidates', noCandidates: 'No matching candidates found.',
+    viewPhoto: 'View photo', downloadCv: 'Download CV', removeFile: 'Remove',
+    uploadInvalid: 'Check file formats and sizes. To share your profile, enter a name and the job you want.',
     posterOnly: 'Select Job poster in Profile settings to manage vacancies.',
     browse: 'Find jobs in Tashkent', district: 'Tashkent city district', allDistricts: 'All districts', selectDistrict: 'Select a district', minimum: 'Minimum pay (UZS/month)', shift: 'Shift',
     any: 'Any shift', kunduz: 'Day', kechki: 'Evening', tungi: 'Night', search: 'Find jobs',
@@ -47,6 +68,9 @@ const params = new URLSearchParams(location.search);
 const language = document.querySelector('#language');
 const profileButton = document.querySelector('#profile');
 const profileForm = document.querySelector('#profile-form');
+const detailsForm = document.querySelector('#profile-details');
+const candidateForm = document.querySelector('#candidate-search');
+const candidateResults = document.querySelector('#candidate-results');
 const profileStatus = document.querySelector('#profile-status');
 const backButton = document.querySelector('#back');
 const filters = document.querySelector('#filters');
@@ -57,16 +81,19 @@ const status = document.querySelector('#employer-status');
 const validLanguage = value => Object.hasOwn(translations, value);
 let currentLanguage = [params.get('lang'), localStorage.getItem('language'), telegram?.initDataUnsafe?.user?.language_code?.split('-')[0], 'uz'].find(validLanguage);
 let role = null;
+let details = {files: []};
+const removals = new Set();
 let settingsOpen = false;
 let profileNotice = '';
 let notice = '';
 let searchVersion = 0;
+let candidateVersion = 0;
 let districts = {};
 const t = key => translations[currentLanguage][key];
 
 async function api(path, payload) {
   const headers = {};
-  if (path === '/api/my-jobs' || path === '/api/profile' || payload) headers['X-Telegram-Init-Data'] = telegram?.initData || '';
+  if (path !== '/api/districts' && (path !== '/api/jobs' || payload)) headers['X-Telegram-Init-Data'] = telegram?.initData || '';
   if (payload) headers['Content-Type'] = 'application/json';
   const response = await fetch(path, payload ? {method: 'POST', headers, body: JSON.stringify(payload)} : {headers});
   if (!response.ok) {
@@ -149,14 +176,115 @@ async function showMine() {
   }
 }
 
+function attachment(container, kind, candidateId) {
+  const button = append(container, 'button', t(kind === 'cv' ? 'downloadCv' : 'viewPhoto'));
+  button.type = 'button';
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      const query = new URLSearchParams({kind});
+      if (candidateId) query.set('candidate', candidateId);
+      const response = await fetch(`/api/profile-file?${query}`, {
+        headers: {'X-Telegram-Init-Data': telegram.initData},
+      });
+      if (!response.ok) throw new Error('File unavailable');
+      const url = URL.createObjectURL(await response.blob());
+      if (kind === 'photo') {
+        const photo = document.createElement('img');
+        photo.alt = t('viewPhoto');
+        photo.onload = photo.onerror = () => URL.revokeObjectURL(url);
+        photo.src = url;
+        button.replaceWith(photo);
+      } else {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'cv.pdf';
+        container.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      }
+    } catch {
+      append(container, 'p', t('error'));
+    } finally {
+      button.disabled = false;
+    }
+  };
+}
+
+function renderOwnFiles() {
+  for (const kind of ['photo', 'cv']) {
+    const container = document.querySelector(`#own-${kind}`);
+    container.replaceChildren();
+    if (!details.files.includes(kind) || removals.has(kind)) continue;
+    attachment(container, kind);
+    const remove = append(container, 'button', t('removeFile'));
+    remove.type = 'button';
+    remove.onclick = () => {
+      removals.add(kind);
+      renderOwnFiles();
+    };
+  }
+}
+
+function fillDetails() {
+  detailsForm.reset();
+  removals.clear();
+  for (const field of ['name', 'looking_for', 'district', 'bio', 'experience', 'company']) {
+    detailsForm.elements[field].value = details[field] || '';
+  }
+  detailsForm.elements.visible.checked = Boolean(details.visible);
+  renderOwnFiles();
+}
+
+async function searchCandidates() {
+  const version = ++candidateVersion;
+  const q = candidateForm.elements.q.value.trim();
+  candidateResults.textContent = t('loading');
+  try {
+    const matches = await api(`/api/candidates?${new URLSearchParams({q})}`);
+    if (version !== candidateVersion) return;
+    candidateResults.replaceChildren();
+    if (!matches.length) candidateResults.textContent = t('noCandidates');
+    for (const candidate of matches) {
+      const card = append(candidateResults, 'article', '');
+      append(card, 'h3', candidate.name);
+      append(card, 'p', candidate.looking_for);
+      if (candidate.district) {
+        const label = candidate.district === 'outside' ? t('outside') : districts[candidate.district]?.[currentLanguage];
+        if (label) append(card, 'p', label);
+      }
+      if (candidate.bio) append(card, 'p', candidate.bio).className = 'candidate-copy';
+      if (candidate.experience) {
+        append(card, 'strong', t('experience'));
+        append(card, 'p', candidate.experience).className = 'candidate-copy';
+      }
+      const files = append(card, 'div', '');
+      files.className = 'attachment';
+      for (const kind of candidate.files) attachment(files, kind, candidate.id);
+    }
+  } catch (error) {
+    if (version === candidateVersion) candidateResults.textContent = t(error.message) || t('error');
+  }
+}
+
 function renderView() {
   document.querySelector('#settings').hidden = !settingsOpen;
   document.querySelector('#employee').hidden = settingsOpen || role !== 'employee';
   document.querySelector('#employer').hidden = settingsOpen || role !== 'employer';
   backButton.hidden = !role;
   profileStatus.textContent = profileNotice ? t(profileNotice) : '';
+  detailsForm.hidden = !role;
+  document.querySelector('#seeker-fields').hidden = role !== 'employee';
+  document.querySelector('#company-field').hidden = role !== 'employer';
+  document.querySelector('#company-field input').disabled = role !== 'employer';
+  renderOwnFiles();
   if (!settingsOpen && role === 'employee') searchJobs();
-  if (!settingsOpen && role === 'employer') showMine();
+  if (!settingsOpen && role === 'employer') {
+    if (!listing.elements.employer.value && details.company) listing.elements.employer.value = details.company;
+    showMine();
+    searchCandidates();
+  }
 }
 
 function renderLanguage() {
@@ -165,7 +293,7 @@ function renderLanguage() {
   document.documentElement.lang = currentLanguage;
   for (const node of document.querySelectorAll('[data-label]')) node.textContent = t(node.dataset.label);
   for (const option of document.querySelectorAll('[name="district"] option[value]:not([value=""])')) {
-    option.textContent = districts[option.value][currentLanguage];
+    if (districts[option.value]) option.textContent = districts[option.value][currentLanguage];
   }
   setNotice(notice);
   renderView();
@@ -178,6 +306,7 @@ language.onchange = () => {
 };
 function openSettings() {
   profileForm.elements.role.value = role || '';
+  fillDetails();
   settingsOpen = true;
   profileNotice = '';
   renderView();
@@ -195,12 +324,52 @@ profileForm.onsubmit = async event => {
   save.disabled = true;
   try {
     ({role} = await api('/api/profile', {role: profileForm.elements.role.value}));
-    settingsOpen = false;
+    fillDetails();
     profileNotice = '';
   } catch (error) {
     profileNotice = t(error.message) ? error.message : 'error';
   } finally {
     save.disabled = false;
+    renderView();
+  }
+};
+candidateForm.onsubmit = event => { event.preventDefault(); searchCandidates(); };
+
+function filePayload(file, maxSize) {
+  if (file.size > maxSize) return Promise.reject(new Error('uploadInvalid'));
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({mime: file.type, data: reader.result.split(',')[1]});
+    reader.onerror = () => reject(new Error('uploadInvalid'));
+    reader.readAsDataURL(file);
+  });
+}
+
+detailsForm.onsubmit = async event => {
+  event.preventDefault();
+  const save = detailsForm.querySelector('[data-label="saveProfile"]');
+  const roleSave = profileForm.querySelector('[data-label="save"]');
+  save.disabled = roleSave.disabled = backButton.disabled = true;
+  try {
+    const fields = detailsForm.elements;
+    const payload = role === 'employer' ? {company: fields.company.value} : {
+      name: fields.name.value, looking_for: fields.looking_for.value, district: fields.district.value,
+      bio: fields.bio.value, experience: fields.experience.value, visible: fields.visible.checked,
+    };
+    if (role === 'employee') {
+      for (const [kind, limit] of [['photo', 512 * 1024], ['cv', 2 * 1024 * 1024]]) {
+        const file = fields[kind].files[0];
+        if (file) payload[kind] = await filePayload(file, limit);
+        else if (removals.has(kind)) payload[kind] = null;
+      }
+    }
+    details = await api('/api/profile-details', payload);
+    fillDetails();
+    profileNotice = 'savedProfile';
+  } catch (error) {
+    profileNotice = error.message === 'invalid' ? 'uploadInvalid' : (t(error.message) ? error.message : 'error');
+  } finally {
+    save.disabled = roleSave.disabled = backButton.disabled = false;
     renderView();
   }
 };
@@ -237,7 +406,7 @@ async function loadProfile() {
   profileNotice = 'loading';
   renderView();
   try {
-    ({role} = await api('/api/profile'));
+    ({role, details} = await api('/api/profile'));
     profileButton.hidden = false;
     if (!role || params.get('view') === 'settings') {
       openSettings();
@@ -260,6 +429,7 @@ async function loadDistricts() {
       for (const id of Object.keys(districts)) select.add(new Option('', id));
       select.disabled = false;
     }
+    if (details.district) detailsForm.elements.district.value = details.district;
     listing.querySelector('button').disabled = false;
     renderLanguage();
   } catch {
