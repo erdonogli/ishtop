@@ -35,7 +35,7 @@ Open `http://127.0.0.1:8000` in a browser to preview languages and job search. P
 4. Save the WSGI file and click **Reload** on the Web tab. Open the HTTPS URL shown there. To check the API, add `/api/districts` to the URL and confirm that it returns all 12 districts. If the site fails to load, check the error log linked from the Web tab. PythonAnywhere starts the WSGI application itself.
 5. Set `ISH_YAQIN_APP_URL` to that HTTPS URL in the PowerShell session running the bot, then restart `python bot.py` and send `/start`.
 
-The free web app needs periodic renewal from the Web tab. If you run the polling bot on your PC while PythonAnywhere hosts the Mini App, the two processes use separate SQLite files. Employer postings on PythonAnywhere appear in the hosted Mini App. The local `/ish` command reads the local database.
+The free web app needs periodic renewal from the Web tab. You can run the polling bot on your PC while PythonAnywhere hosts the Mini App. With `ISH_YAQIN_APP_URL` set and the same bot token on both sides, the bot uses the hosted app for vacancy searches, profile settings, and queued notifications. If PythonAnywhere's outbound proxy fails to reach Telegram, keep the bot running on a host that can reach `api.telegram.org`, such as your PC.
 
 ## Launch in Telegram
 
@@ -53,7 +53,7 @@ With `ISH_YAQIN_APP_URL` set, starting `bot.py` registers Telegram’s **Open** 
 
 Job seekers can save their display name, bio, residential district, experience, target job, profile photo (JPEG or PNG, up to 512 KB), and CV (PDF, up to 2 MB). Profiles are private by default. Enabling visibility shares the profile and uploads with signed-in users who choose the Job poster role. Job posters can save a company name and search shared profiles by target job, name, or experience. The directory shows up to 50 matches per search. Profile data and files are stored in the existing SQLite database.
 
-The bot supports `/ish Chilonzor | 3000000 | kechki` for quick searches in chat. Omit the salary and shift to see all jobs in a district, or send `/ish` to browse the newest entries. If running the bot and Mini App as separate processes, they must use the same SQLite file and `jobs.json` to show the same vacancies.
+The bot supports `/ish Chilonzor | 3000000 | kechki` for quick searches, `/language` and `/settings` to update account preferences directly in chat, and `/inbox` to open conversations. In the Mini App, a job seeker can apply to employer-posted vacancies with an optional note. This opens a private conversation with the job poster. The Inbox shows unread messages. The running bot forwards application and message notifications to each recipient’s Telegram chat. Recipients must first start the bot to receive its messages. Listings curated in `jobs.json` use their existing application contact.
 
 ## Add curated vacancies
 

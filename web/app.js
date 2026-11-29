@@ -4,12 +4,15 @@ const translations = {
     profile: 'Profil', settings: 'Profil sozlamalari', role: 'Rol', save: 'Saqlash', back: 'Orqaga',
     displayName: 'Ism', lookingFor: 'Qanday ish izlayapsiz?', homeDistrict: 'Yashash tumani', outside: 'Toshkent shahridan tashqarida',
     bio: 'O‘zingiz haqingizda', experience: 'Avvalgi ish tajribasi', photoUpload: 'Profil rasmini tanlang',
+    addJob: 'Ish qo‘shish', years: 'Ishlagan yillaringiz', jobDetails: 'Ish tafsilotlari', skills: 'Ko‘nikmalar',
+    addSkill: 'Ko‘nikma qo‘shish', skillName: 'Ko‘nikma', add: 'Qo‘shish', dismiss: 'Yopish', duplicateSkill: 'Bu ko‘nikma allaqachon qo‘shilgan.',
+    saveExperienceHint: 'O‘zgarishlarni saqlash uchun “Profilni saqlash” tugmasini bosing.',
     logoUpload: 'Kompaniya logotipini tanlang', imageHint: 'JPG yoki PNG · 512 KB gacha',
     industry: 'Faoliyat sohasi', companyAbout: 'Kompaniya haqida', companyAddress: 'Ofis manzili',
     companyWebsite: 'Veb-sayt', companyContact: 'Bog‘lanish uchun telefon yoki Telegram',
     cvUpload: 'Rezyume (PDF, 2 MB gacha)', visibility: 'Profilim, suratim va rezyumemni ish beruvchilarga ko‘rsatish',
     saveProfile: 'Profilni saqlash', savedProfile: 'Profil saqlandi.', candidates: 'Ish izlovchilar',
-    candidateQuery: 'Lavozim, ism yoki tajriba', searchCandidates: 'Nomzodlarni qidirish', noCandidates: 'Nomzod topilmadi.',
+    candidateQuery: 'Lavozim, ism, tajriba yoki ko‘nikma', searchCandidates: 'Nomzodlarni qidirish', noCandidates: 'Nomzod topilmadi.',
     viewPhoto: 'Suratni ko‘rish', downloadCv: 'Rezyumeni yuklab olish', removeFile: 'Olib tashlash',
     uploadInvalid: 'Fayl turi yoki hajmini tekshiring. Ochiq profil uchun ism va izlayotgan ishni kiriting.',
     posterOnly: 'E’lonlarni boshqarish uchun profil sozlamalarida Ish beruvchi rolini tanlang.',
@@ -27,12 +30,15 @@ const translations = {
     profile: 'Профиль', settings: 'Настройки профиля', role: 'Роль', save: 'Сохранить', back: 'Назад',
     displayName: 'Имя', lookingFor: 'Какую работу вы ищете?', homeDistrict: 'Район проживания', outside: 'За пределами Ташкента',
     bio: 'О себе', experience: 'Предыдущий опыт работы', photoUpload: 'Выберите фото профиля',
+    addJob: 'Добавить работу', years: 'Годы работы', jobDetails: 'Описание работы', skills: 'Навыки',
+    addSkill: 'Добавить навык', skillName: 'Навык', add: 'Добавить', dismiss: 'Закрыть', duplicateSkill: 'Этот навык уже добавлен.',
+    saveExperienceHint: 'Нажмите «Сохранить профиль», чтобы сохранить изменения.',
     logoUpload: 'Выберите логотип компании', imageHint: 'JPG или PNG · до 512 КБ',
     industry: 'Сфера деятельности', companyAbout: 'О компании', companyAddress: 'Адрес офиса',
     companyWebsite: 'Сайт', companyContact: 'Телефон или Telegram для связи',
     cvUpload: 'Резюме (PDF, до 2 МБ)', visibility: 'Показывать мой профиль, фото и резюме работодателям',
     saveProfile: 'Сохранить профиль', savedProfile: 'Профиль сохранён.', candidates: 'Соискатели',
-    candidateQuery: 'Должность, имя или опыт', searchCandidates: 'Найти соискателей', noCandidates: 'Подходящих соискателей нет.',
+    candidateQuery: 'Должность, имя, опыт или навык', searchCandidates: 'Найти соискателей', noCandidates: 'Подходящих соискателей нет.',
     viewPhoto: 'Посмотреть фото', downloadCv: 'Скачать резюме', removeFile: 'Удалить',
     uploadInvalid: 'Проверьте формат и размер файлов. Для видимого профиля укажите имя и желаемую работу.',
     posterOnly: 'Чтобы управлять вакансиями, выберите роль работодателя в настройках профиля.',
@@ -50,12 +56,15 @@ const translations = {
     profile: 'Profile', settings: 'Profile settings', role: 'Role', save: 'Save', back: 'Back',
     displayName: 'Display name', lookingFor: 'What job are you looking for?', homeDistrict: 'District you live in', outside: 'Outside Tashkent city',
     bio: 'Bio', experience: 'Previous work experience', photoUpload: 'Choose profile photo',
+    addJob: 'Add job', years: 'Years worked', jobDetails: 'Job details', skills: 'Skills',
+    addSkill: 'Add skill', skillName: 'Skill', add: 'Add', dismiss: 'Close', duplicateSkill: 'You’ve already added this skill.',
+    saveExperienceHint: 'Tap Save profile to keep your changes.',
     logoUpload: 'Choose company logo', imageHint: 'JPG or PNG · up to 512 KB',
     industry: 'Industry', companyAbout: 'About the company', companyAddress: 'Office address',
     companyWebsite: 'Website', companyContact: 'Contact phone or Telegram',
     cvUpload: 'CV (PDF, up to 2 MB)', visibility: 'Show my profile, photo, and CV to job posters',
     saveProfile: 'Save profile', savedProfile: 'Profile saved.', candidates: 'Job seekers',
-    candidateQuery: 'Job title, name, or experience', searchCandidates: 'Find candidates', noCandidates: 'No matching candidates found.',
+    candidateQuery: 'Job title, name, experience, or skill', searchCandidates: 'Find candidates', noCandidates: 'No matching candidates found.',
     viewPhoto: 'View photo', downloadCv: 'Download CV', removeFile: 'Remove',
     uploadInvalid: 'Check file formats and sizes. To share your profile, enter a name and the job you want.',
     posterOnly: 'Select Job poster in Profile settings to manage vacancies.',
@@ -81,10 +90,18 @@ const detailsForm = document.querySelector('#profile-details');
 const seekerFields = document.querySelector('#seeker-fields');
 const companyFields = document.querySelector('#company-fields');
 const profileFields = {
-  employee: ['name', 'looking_for', 'district', 'bio', 'experience'],
+  employee: ['name', 'looking_for', 'district', 'bio'],
   employer: ['company', 'industry', 'company_about', 'company_address', 'company_website', 'company_contact'],
 };
 const profileUploads = {employee: {photo: 512 * 1024, cv: 2 * 1024 * 1024}, employer: {logo: 512 * 1024}};
+const maxJobs = 5;
+const maxSkills = 7;
+const workHistoryList = document.querySelector('#work-history');
+const skillList = document.querySelector('#skills-list');
+const addJob = document.querySelector('#add-job');
+const addSkill = document.querySelector('#add-skill');
+const jobDialog = document.querySelector('#job-dialog');
+const skillDialog = document.querySelector('#skill-dialog');
 const candidateForm = document.querySelector('#candidate-search');
 const candidateResults = document.querySelector('#candidate-results');
 const profileStatus = document.querySelector('#profile-status');
@@ -98,6 +115,8 @@ const validLanguage = value => Object.hasOwn(translations, value);
 let currentLanguage = [params.get('lang'), localStorage.getItem('language'), telegram?.initDataUnsafe?.user?.language_code?.split('-')[0], 'uz'].find(validLanguage);
 let role = null;
 let details = {files: []};
+let workHistory = [];
+let skills = [];
 const removals = new Set();
 let settingsOpen = false;
 let profileNotice = '';
@@ -113,7 +132,7 @@ async function api(path, payload) {
   if (payload) headers['Content-Type'] = 'application/json';
   const response = await fetch(path, payload ? {method: 'POST', headers, body: JSON.stringify(payload)} : {headers});
   if (!response.ok) {
-    throw new Error(({401: 'telegram', 400: 'invalid', 403: 'posterOnly'})[response.status] || 'error');
+    throw new Error(({401: 'telegram', 400: 'invalid', 403: 'posterOnly', 404: 'unavailable'})[response.status] || 'error');
   }
   return response.json();
 }
@@ -143,6 +162,12 @@ function cards(container, jobs, owned = false) {
       link.rel = 'noopener noreferrer';
     } else {
       append(card, 'p', `${t('apply')}: ${job.contact}`);
+    }
+    if (!owned && role === 'employee' && telegram?.initData && job.accepts_application && window.inboxUI) {
+      const apply = append(card, 'button', t('applyNow'));
+      apply.type = 'button';
+      apply.className = 'apply-action';
+      apply.onclick = () => window.inboxUI.apply(job);
     }
     if (owned) {
       const button = append(card, 'button', t('close'));
@@ -272,9 +297,99 @@ function fillDetails() {
     detailsForm.elements[field].value = details[field] || '';
   }
   detailsForm.elements.visible.checked = Boolean(details.visible);
+  workHistory = [...(details.work_history || [])];
+  skills = [...(details.skills || [])];
+  const legacy = document.querySelector('#legacy-experience');
+  legacy.textContent = details.experience || '';
+  legacy.hidden = !legacy.textContent;
+  renderExperience();
   for (const input of detailsForm.querySelectorAll('.image-picker input')) previewImage(input);
   renderOwnFiles();
 }
+
+function removeButton(container, label, remove) {
+  const button = append(container, 'button', '×');
+  button.type = 'button';
+  button.className = 'icon-button';
+  button.setAttribute('aria-label', `${t('removeFile')} ${label}`);
+  button.onclick = remove;
+}
+
+function renderWorkHistory(container, jobs, editable = false) {
+  for (const [index, job] of jobs.entries()) {
+    const item = append(container, 'article', '');
+    item.className = 'experience-item';
+    append(item, 'h4', job.title);
+    append(item, 'p', job.years);
+    append(item, 'p', job.description).className = 'candidate-copy';
+    if (editable) removeButton(item, job.title, () => {
+      workHistory.splice(index, 1);
+      renderExperience();
+      addJob.focus();
+    });
+  }
+}
+
+function renderSkills(container, entries, editable = false) {
+  for (const [index, skill] of entries.entries()) {
+    const chip = append(container, 'span', skill);
+    chip.className = 'skill-chip';
+    if (editable) removeButton(chip, skill, () => {
+      skills.splice(index, 1);
+      renderExperience();
+      addSkill.focus();
+    });
+  }
+}
+
+function renderExperience() {
+  workHistoryList.replaceChildren();
+  skillList.replaceChildren();
+  renderWorkHistory(workHistoryList, workHistory, true);
+  renderSkills(skillList, skills, true);
+  document.querySelector('#experience-count').textContent = `${workHistory.length} / ${maxJobs}`;
+  document.querySelector('#skill-count').textContent = `${skills.length} / ${maxSkills}`;
+  addJob.disabled = workHistory.length >= maxJobs;
+  addSkill.disabled = skills.length >= maxSkills;
+}
+
+function entryPopup(button, dialog, addEntry) {
+  const form = dialog.querySelector('form');
+  const dismiss = dialog.querySelector('[data-dismiss]');
+  button.onclick = () => {
+    form.reset();
+    for (const field of form.querySelectorAll('input, textarea')) field.setCustomValidity('');
+    dialog.showModal();
+  };
+  dismiss.onclick = () => dialog.close();
+  form.oninput = event => event.target.setCustomValidity?.('');
+  form.onsubmit = event => {
+    event.preventDefault();
+    for (const field of form.querySelectorAll('input, textarea')) {
+      field.value = field.value.trim();
+    }
+    if (!form.reportValidity() || !addEntry(Object.fromEntries(new FormData(form)), form)) return;
+    dialog.close();
+    renderExperience();
+  };
+}
+
+entryPopup(addJob, jobDialog, job => {
+  if (workHistory.length >= maxJobs) return false;
+  workHistory.push(job);
+  return true;
+});
+
+entryPopup(addSkill, skillDialog, ({skill}, form) => {
+  if (skills.length >= maxSkills) return false;
+  if (skills.some(entry => entry.toLowerCase() === skill.toLowerCase())) {
+    form.elements.skill.setCustomValidity(t('duplicateSkill'));
+    form.elements.skill.reportValidity();
+    return false;
+  }
+  skills.push(skill);
+  return true;
+});
 
 async function searchCandidates() {
   const version = ++candidateVersion;
@@ -298,6 +413,18 @@ async function searchCandidates() {
         append(card, 'strong', t('experience'));
         append(card, 'p', candidate.experience).className = 'candidate-copy';
       }
+      if (candidate.work_history?.length) {
+        if (!candidate.experience) append(card, 'strong', t('experience'));
+        const history = append(card, 'div', '');
+        history.className = 'experience-list';
+        renderWorkHistory(history, candidate.work_history);
+      }
+      if (candidate.skills?.length) {
+        append(card, 'strong', t('skills'));
+        const tags = append(card, 'div', '');
+        tags.className = 'skills-list';
+        renderSkills(tags, candidate.skills);
+      }
       const files = append(card, 'div', '');
       files.className = 'attachment';
       for (const kind of candidate.files) attachment(files, kind, candidate.id);
@@ -308,17 +435,18 @@ async function searchCandidates() {
 }
 
 function renderView() {
+  const inboxOpen = window.inboxUI?.active();
   document.querySelector('#settings').hidden = !settingsOpen;
-  document.querySelector('#employee').hidden = settingsOpen || role !== 'employee';
-  document.querySelector('#employer').hidden = settingsOpen || role !== 'employer';
+  document.querySelector('#employee').hidden = settingsOpen || inboxOpen || role !== 'employee';
+  document.querySelector('#employer').hidden = settingsOpen || inboxOpen || role !== 'employer';
   backButton.hidden = !role;
   profileStatus.textContent = profileNotice ? t(profileNotice) : '';
   detailsForm.hidden = !role;
   seekerFields.hidden = seekerFields.disabled = role !== 'employee';
   companyFields.hidden = companyFields.disabled = role !== 'employer';
   renderOwnFiles();
-  if (!settingsOpen && role === 'employee') searchJobs();
-  if (!settingsOpen && role === 'employer') {
+  if (!settingsOpen && !inboxOpen && role === 'employee') searchJobs();
+  if (!settingsOpen && !inboxOpen && role === 'employer') {
     if (!listing.elements.employer.value && details.company) listing.elements.employer.value = details.company;
     showMine();
     searchCandidates();
@@ -330,6 +458,8 @@ function renderLanguage() {
   language.setAttribute('aria-label', t('language'));
   document.documentElement.lang = currentLanguage;
   for (const node of document.querySelectorAll('[data-label]')) node.textContent = t(node.dataset.label);
+  for (const button of document.querySelectorAll('[data-dismiss]')) button.setAttribute('aria-label', t('dismiss'));
+  renderExperience();
   for (const option of document.querySelectorAll('[name="district"] option[value]:not([value=""])')) {
     if (districts[option.value]) option.textContent = districts[option.value][currentLanguage];
   }
@@ -337,12 +467,21 @@ function renderLanguage() {
   renderView();
 }
 
-language.onchange = () => {
+language.onchange = async () => {
   currentLanguage = language.value;
   localStorage.setItem('language', currentLanguage);
   renderLanguage();
+  if (telegram?.initData) {
+    try {
+      await api('/api/language', {language: currentLanguage});
+    } catch {
+      profileNotice = 'error';
+      renderView();
+    }
+  }
 };
 function openSettings() {
+  window.inboxUI?.close();
   profileForm.elements.role.value = role || '';
   fillDetails();
   settingsOpen = true;
@@ -391,7 +530,7 @@ detailsForm.onsubmit = async event => {
   try {
     const fields = detailsForm.elements;
     const payload = Object.fromEntries(profileFields[role].map(field => [field, fields[field].value]));
-    if (role === 'employee') payload.visible = fields.visible.checked;
+    if (role === 'employee') Object.assign(payload, {visible: fields.visible.checked, work_history: workHistory, skills});
     for (const [kind, limit] of Object.entries(profileUploads[role])) {
       const file = fields[kind].files[0];
       if (file) payload[kind] = await filePayload(file, limit);
@@ -440,9 +579,15 @@ async function loadProfile() {
   profileNotice = 'loading';
   renderView();
   try {
-    ({role, details} = await api('/api/profile'));
+    const profile = await api('/api/profile');
+    ({role, details} = profile);
+    if (validLanguage(profile.language)) {
+      currentLanguage = profile.language;
+      localStorage.setItem('language', currentLanguage);
+      renderLanguage();
+    }
     profileButton.hidden = false;
-    if (!role || params.get('view') === 'settings') {
+    if ((!role && !window.inboxUI?.active()) || params.get('view') === 'settings') {
       openSettings();
       return;
     }

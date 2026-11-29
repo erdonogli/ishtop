@@ -46,3 +46,31 @@ fieldset[hidden] { display: none; }
 .attachment:empty { display: none; }
 .attachment img { display: block; width: 5rem; height: 5rem; object-fit: cover; border-radius: .6rem; margin-bottom: .5rem; }
 .candidate-copy { white-space: pre-wrap; }
+.profile-panel { margin: 0; padding: .8rem; border: 1px solid var(--border); border-radius: .85rem; background: #f4f9f6; }
+.panel-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.panel-heading h2, .panel-heading h3 { margin: 0; font-size: 1.05rem; }
+.compact { padding-inline: .75rem; }
+.panel-count { margin: .65rem 0 0; color: #42675b; font-size: .9rem; }
+.experience-list, .skills-list { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .65rem; }
+.experience-item { position: relative; width: 100%; padding: .65rem .8rem; }
+.experience-item:has(.icon-button) { padding-right: 3.25rem; }
+.experience-item h4, .experience-item p { margin: 0 0 .25rem; }
+.experience-item p:last-child { margin-bottom: 0; }
+.skill-chip { position: relative; display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; padding: .4rem .75rem; border-radius: .75rem; background: #dcefe5; overflow-wrap: anywhere; }
+.skill-chip:has(.icon-button) { padding-right: 3rem; }
+.icon-button { background: transparent; color: #31594c; min-width: 44px; padding: .35rem; line-height: 1; font-size: 1.25rem; }
+.experience-item .icon-button, .skill-chip .icon-button { position: absolute; top: 0; right: 0; }
+dialog { width: min(32rem, calc(100% - 2rem)); max-height: 90dvh; padding: 0; border: 0; border-radius: 1rem; color: inherit; }
+dialog::backdrop { background: #102d24a6; }
+dialog form { display: grid; grid-template-columns: minmax(0, 1fr); }
+#inbox-button, #inbox-back, #thread-back { background: var(--surface); color: var(--accent); border-color: var(--border); }
+.unread { margin-left: .4rem; padding: .15rem .45rem; border-radius: 1rem; background: #167252; color: white; }
+.inbox-heading, .thread-heading { margin: 1rem 0; }
+.thread-card { display: grid; gap: .25rem; text-align: left; width: 100%; padding: .9rem; background: white; color: inherit; border: 1px solid var(--border); }
+.thread-card span { font-weight: 400; overflow-wrap: anywhere; }
+.message-list { display: grid; justify-items: start; gap: .6rem; min-height: 5rem; max-height: 48dvh; overflow: auto; padding: .65rem 0 1rem; }
+.message-bubble { margin: 0; border-radius: .8rem .8rem .8rem .2rem; padding: .65rem .85rem; background: white; max-width: 90%; white-space: pre-wrap; overflow-wrap: anywhere; }
+.message-bubble.mine { justify-self: end; background: #d5eee1; border-radius: .8rem .8rem .2rem .8rem; }
+#message-form { grid-template-columns: minmax(0, 1fr); }
+#apply-job { margin: 0; font-weight: 650; }
+.apply-action { display: block; margin-top: .65rem; }

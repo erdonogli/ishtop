@@ -19,6 +19,41 @@ IMAGE_UPLOAD = (512 * 1024, {'image/jpeg': b'\xff\xd8\xff', 'image/png': b'\x89P
 UPLOADS = {'photo': IMAGE_UPLOAD, 'logo': IMAGE_UPLOAD,
            'cv': (2 * 1024 * 1024, {'application/pdf': b'%PDF-'})}
 ROLE_FILES = {'employee': ('photo', 'cv'), 'employer': ('logo',)}
+MAX_EXPERIENCE = 5
+MAX_SKILLS = 7
+
+
+def experience_entries(value):
+    if not isinstance(value, list) or len(value) > MAX_EXPERIENCE:
+        raise ValueError('Invalid experience list')
+    entries = []
+    for entry in value:
+        if not isinstance(entry, dict):
+            raise ValueError('Invalid experience entry')
+        fields = {}
+        for key, limit in (('title', 100), ('years', 50), ('description', 1000)):
+            text = entry.get(key)
+            if not isinstance(text, str) or not 0 < len(text.strip()) <= limit:
+                raise ValueError('Invalid experience entry')
+            fields[key] = text.strip()
+        entries.append(fields)
+    return entries
+
+
+def skill_entries(value):
+    if not isinstance(value, list) or len(value) > MAX_SKILLS:
+        raise ValueError('Invalid skills list')
+    skills = []
+    seen = set()
+    for skill in value:
+        if not isinstance(skill, str) or not 0 < len(skill.strip()) <= 60:
+            raise ValueError('Invalid skill')
+        skill = skill.strip()
+        if skill.casefold() in seen:
+            raise ValueError('Duplicate skill')
+        seen.add(skill.casefold())
+        skills.append(skill)
+    return skills
 
 
 @contextmanager
@@ -70,6 +105,8 @@ def profile_details(owner, role):
     details = {key: stored[key] for key in fields if key in stored}
     if role == 'employee' and row:
         details['visible'] = bool(row[1])
+        details['work_history'] = stored.get('work_history', [])
+        details['skills'] = stored.get('skills', [])
     return dict(details, files=[kind for kind, in files if kind in ROLE_FILES[role]])
 
 
@@ -79,12 +116,18 @@ def save_profile_details(owner, role, payload):
     fields = COMPANY_FIELDS if role == 'employer' else PROFILE_FIELDS
     details = {}
     for key, limit in fields.items():
+        if key == 'experience' and key not in payload:
+            continue
         value = payload.get(key, '')
         if not isinstance(value, str) or len(value.strip()) > limit:
             raise ValueError(key)
         details[key] = value.strip()
     uploads = {}
     if role == 'employee':
+        if 'work_history' in payload:
+            details['work_history'] = experience_entries(payload['work_history'])
+        if 'skills' in payload:
+            details['skills'] = skill_entries(payload['skills'])
         if details['district'] and details['district'] != 'outside' and not district_id(details['district']):
             raise ValueError('Invalid district')
         visible = payload.get('visible')
@@ -136,9 +179,16 @@ def candidates(query):
         results = []
         for profile_id, raw, photo, cv in rows:
             details = json.loads(raw)
-            if query and not any(query in details.get(key, '').casefold() for key in ('name', 'looking_for', 'experience')):
+            history = details.get('work_history', [])
+            skills = details.get('skills', [])
+            search_fields = [details.get(key, '') for key in ('name', 'looking_for', 'experience')]
+            search_fields.extend(skills)
+            for entry in history:
+                search_fields.extend(entry.values())
+            if query and not any(query in field.casefold() for field in search_fields):
                 continue
             results.append(dict(id=profile_id, files=[key for key, exists in (('photo', photo), ('cv', cv)) if exists],
+                                work_history=history, skills=skills,
                                 **{key: details.get(key, '') for key in PROFILE_FIELDS}))
             if len(results) == 50:
                 break
@@ -164,7 +214,7 @@ def list_jobs(owner=None):
             rows = connection.execute(
                 'SELECT id, listing FROM jobs WHERE owner = ? ORDER BY id DESC', (owner,)
             ).fetchall()
-    jobs = [dict(json.loads(listing), id=job_id) for job_id, listing in rows]
+    jobs = [dict(json.loads(listing), id=job_id, accepts_application=True) for job_id, listing in rows]
     if owner is None:
         jobs.extend(json.loads((ROOT / 'jobs.json').read_text(encoding='utf-8-sig')))
     normalized = []

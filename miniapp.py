@@ -7,13 +7,82 @@ from socketserver import ThreadingMixIn
 from urllib.parse import parse_qs, parse_qsl
 from wsgiref.simple_server import WSGIServer, make_server
 
+from conversations import (acknowledge_notice, apply_for_job, bot_bridge_key, conversations, get_language,
+                           pending_notifications, read_thread, send_message, set_language)
 from districts import DISTRICTS, LANGUAGES
 from job_store import (ROLE_FILES, ROOT, UPLOADS, candidates, close_job, list_jobs, post_job, profile_details,
                        profile_file, profile_role, save_profile_details, save_profile_role)
 
 
 ASSETS = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'),
-          '/style.css': ('style.css', 'text/css')}
+          '/style.css': ('style.css', 'text/css'), '/inbox.js': ('inbox.js', 'text/javascript')}
+
+
+def positive_id(value):
+    if type(value) is not int or not 0 < value < 2**63:
+        raise ValueError('Invalid ID')
+    return value
+
+
+def request_json(environ, limit=8192):
+    length = int(environ.get('CONTENT_LENGTH') or '0')
+    if not 0 < length <= limit:
+        raise ValueError('Invalid payload size')
+    payload = json.loads(environ['wsgi.input'].read(length))
+    if not isinstance(payload, dict):
+        raise ValueError('Invalid payload')
+    return payload
+
+
+def bot_bridge(environ, respond, token):
+    authorization = environ.get('HTTP_X_ISH_YAQIN_BOT_KEY', '')
+    if not token or not hmac.compare_digest(authorization.encode(), bot_bridge_key(token).encode()):
+        return respond(401, {'error': 'telegram'})
+    try:
+        payload = request_json(environ)
+        action = payload.get('action')
+        if action == 'notifications':
+            return respond(200, pending_notifications())
+        if action == 'ack':
+            acknowledge_notice(positive_id(payload.get('notice')))
+            return respond(200, {'ok': True})
+        owner = positive_id(payload.get('owner'))
+        if action == 'role':
+            save_profile_role(owner, payload.get('role'))
+        elif action == 'language':
+            set_language(owner, payload.get('language'))
+        elif action != 'settings':
+            raise ValueError('Invalid action')
+        return respond(200, {'language': get_language(owner), 'role': profile_role(owner)})
+    except ValueError:
+        return respond(400, {'error': 'invalid'})
+
+
+def inbox_response(path, method, owner, environ, respond):
+    try:
+        if method == 'GET' and path == '/api/inbox':
+            return respond(200, conversations(owner))
+        if method == 'GET' and path == '/api/thread':
+            query = parse_qs(environ.get('QUERY_STRING', ''))
+            thread = positive_id(int(query.get('id', ['0'])[0]))
+            return respond(200, read_thread(owner, thread))
+        if method != 'POST':
+            return respond(404, {'error': 'missing'})
+        payload = request_json(environ)
+        if path == '/api/apply':
+            thread = apply_for_job(owner, positive_id(payload.get('job')), payload.get('message', ''))
+            return respond(200, {'thread': thread})
+        if path == '/api/thread':
+            send_message(owner, positive_id(payload.get('thread')), payload.get('message'))
+        elif path == '/api/language':
+            set_language(owner, payload.get('language'))
+        else:
+            return respond(404, {'error': 'missing'})
+        return respond(200, {'ok': True})
+    except ValueError:
+        return respond(400, {'error': 'invalid'})
+    except LookupError:
+        return respond(404, {'error': 'unavailable'})
 
 
 def telegram_user(init_data, token):
@@ -52,6 +121,16 @@ def application(environ, start_response):
 
     method = environ['REQUEST_METHOD']
     path = environ['PATH_INFO']
+    token = os.environ.get('ISH_YAQIN_BOT_TOKEN')
+    if path == '/api/bot' and method == 'POST':
+        return bot_bridge(environ, respond, token)
+    inbox_paths = ('/api/inbox', '/api/thread', '/api/apply', '/api/language')
+    if path in inbox_paths:
+        try:
+            owner = telegram_user(environ.get('HTTP_X_TELEGRAM_INIT_DATA', ''), token)
+        except ValueError:
+            return respond(401, {'error': 'telegram'})
+        return inbox_response(path, method, owner, environ, respond)
     if method == 'GET':
         if path in ASSETS:
             filename, mime = ASSETS[path]
@@ -72,7 +151,7 @@ def application(environ, start_response):
         return respond(401, {'error': 'telegram'})
     role = profile_role(owner)
     if path == '/api/profile' and method == 'GET':
-        return respond(200, {'role': role, 'details': profile_details(owner, role)})
+        return respond(200, {'role': role, 'details': profile_details(owner, role), 'language': get_language(owner)})
     if path not in ('/api/profile', '/api/profile-details', '/api/profile-file') and role != 'employer':
         return respond(403, {'error': 'posterOnly'})
     if method == 'GET':

@@ -7,11 +7,13 @@
   <link rel="stylesheet" href="/style.css">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="/app.js" defer></script>
+  <script src="/inbox.js" defer></script>
 </head>
 <body>
   <main>
     <header>
       <h1>Ish Yaqin</h1>
+      <button id="inbox-button" type="button" hidden><span data-label="inbox"></span><span id="unread" class="unread" hidden></span></button>
       <button id="profile" type="button" data-label="profile" hidden></button>
       <select id="language">
         <option value="uz">O‘zbekcha</option>
@@ -34,7 +36,24 @@
           <label><span data-label="lookingFor"></span><input name="looking_for" maxlength="160"></label>
           <label><span data-label="homeDistrict"></span><select name="district"><option value="" data-label="selectDistrict"></option><option value="outside" data-label="outside"></option></select></label>
           <label><span data-label="bio"></span><textarea name="bio" maxlength="1000" rows="3"></textarea></label>
-          <label><span data-label="experience"></span><textarea name="experience" maxlength="2000" rows="4"></textarea></label>
+          <section class="profile-panel" aria-labelledby="experience-heading">
+            <div class="panel-heading">
+              <h3 id="experience-heading" data-label="experience"></h3>
+              <button type="button" class="compact" id="add-job" data-label="addJob"></button>
+            </div>
+            <p id="legacy-experience" class="candidate-copy" hidden></p>
+            <div id="work-history" class="experience-list" aria-live="polite"></div>
+            <p id="experience-count" class="panel-count"></p>
+          </section>
+          <section class="profile-panel" aria-labelledby="skills-heading">
+            <div class="panel-heading">
+              <h3 id="skills-heading" data-label="skills"></h3>
+              <button type="button" class="compact" id="add-skill" data-label="addSkill"></button>
+            </div>
+            <div id="skills-list" class="skills-list" aria-live="polite"></div>
+            <p id="skill-count" class="panel-count"></p>
+          </section>
+          <p class="panel-count" data-label="saveExperienceHint"></p>
           <label><span data-label="cvUpload"></span><input name="cv" type="file" accept="application/pdf"></label>
           <div id="own-cv" class="attachment"></div>
           <label class="check"><input name="visible" type="checkbox"><span data-label="visibility"></span></label>
@@ -66,6 +85,24 @@
         <button data-label="save"></button>
         <button type="button" id="back" data-label="back" hidden></button>
       </form>
+    </section>
+    <section id="inbox-screen" hidden>
+      <div class="panel-heading inbox-heading">
+        <h2 data-label="inbox"></h2>
+        <button id="inbox-back" type="button" data-label="back"></button>
+      </div>
+      <div id="threads" class="list" aria-live="polite"></div>
+      <section id="thread-screen" hidden>
+        <div class="panel-heading thread-heading">
+          <h3 id="thread-title"></h3>
+          <button id="thread-back" type="button" data-label="inbox"></button>
+        </div>
+        <div id="messages" class="message-list" role="log" aria-live="polite"></div>
+        <form id="message-form">
+          <label><span data-label="yourMessage"></span><textarea name="message" maxlength="1500" rows="2" required></textarea></label>
+          <button data-label="sendMessage"></button>
+        </form>
+      </section>
     </section>
     <section id="employee" hidden>
       <h2 data-label="browse"></h2>
@@ -100,5 +137,39 @@
       <div id="candidate-results" class="list" aria-live="polite"></div>
     </section>
   </main>
+  <dialog id="apply-dialog" aria-labelledby="apply-heading">
+    <form id="apply-form" method="dialog">
+      <div class="panel-heading">
+        <h2 id="apply-heading" data-label="applyNow"></h2>
+        <button type="button" class="icon-button" data-dismiss>×</button>
+      </div>
+      <p id="apply-job"></p>
+      <label><span data-label="applicationNote"></span><textarea name="message" maxlength="1500" rows="3" autofocus></textarea></label>
+      <p id="apply-status" role="status"></p>
+      <button data-label="sendApplication"></button>
+    </form>
+  </dialog>
+  <dialog id="job-dialog" aria-labelledby="job-dialog-heading">
+    <form id="job-entry" method="dialog">
+      <div class="panel-heading">
+        <h2 id="job-dialog-heading" data-label="addJob"></h2>
+        <button type="button" class="icon-button" data-dismiss>×</button>
+      </div>
+      <label><span data-label="title"></span><input name="title" maxlength="100" required autofocus></label>
+      <label><span data-label="years"></span><input name="years" maxlength="50" placeholder="2022–2025" required></label>
+      <label><span data-label="jobDetails"></span><textarea name="description" maxlength="1000" rows="4" required></textarea></label>
+      <button data-label="add"></button>
+    </form>
+  </dialog>
+  <dialog id="skill-dialog" aria-labelledby="skill-dialog-heading">
+    <form id="skill-entry" method="dialog">
+      <div class="panel-heading">
+        <h2 id="skill-dialog-heading" data-label="addSkill"></h2>
+        <button type="button" class="icon-button" data-dismiss>×</button>
+      </div>
+      <label><span data-label="skillName"></span><input name="skill" maxlength="60" required autofocus></label>
+      <button data-label="add"></button>
+    </form>
+  </dialog>
 </body>
 </html>
