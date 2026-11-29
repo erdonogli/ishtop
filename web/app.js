@@ -107,8 +107,9 @@ const profileForm = document.querySelector('#profile-form');
 const detailsForm = document.querySelector('#profile-details');
 const seekerFields = document.querySelector('#seeker-fields');
 const companyFields = document.querySelector('#company-fields');
-const companyDialog = document.querySelector('#company-dialog');
-const companyPreview = document.querySelector('#company-preview');
+const publicProfile = document.querySelector('#public-profile');
+const publicProfileContent = document.querySelector('#public-profile-content');
+const publicProfileBack = document.querySelector('#public-profile-back');
 const profileFields = {
   employee: ['name', 'looking_for', 'district', 'bio'],
   employer: ['company', 'industry', 'company_about', 'company_address', 'company_website', 'company_contact'],
@@ -175,7 +176,7 @@ let profileNotice = '';
 let notice = '';
 let searchVersion = 0;
 let candidateVersion = 0;
-let companyVersion = 0;
+let viewedProfile = null;
 let selectedJob = null;
 let districts = {};
 const t = key => translations[currentLanguage][key];
@@ -209,42 +210,82 @@ function employerLogo(container, jobId) {
   container.append(image);
 }
 
+function showPublicProfile(kind) {
+  viewedProfile = {kind, scroll: window.scrollY, trigger: document.activeElement};
+  renderView(false);
+  publicProfileBack.focus();
+  window.scrollTo(0, 0);
+  return viewedProfile;
+}
+
 async function openCompany(job, thread) {
-  const version = ++companyVersion;
-  companyPreview.textContent = t('loading');
-  companyDialog.showModal();
+  const view = showPublicProfile('companyProfile');
+  publicProfileContent.textContent = t('loading');
   try {
     const path = thread ? `/api/thread-employer?id=${thread}` : `/api/employer?job=${encodeURIComponent(job.id)}`;
     const company = await api(path);
-    if (version !== companyVersion || !companyDialog.open) return;
-    companyPreview.replaceChildren();
-    if (company.employer_photo && !thread) employerLogo(companyPreview, job.id);
-    if (company.employer_photo && thread) showThreadLogo(thread, version);
-    companySummary(companyPreview, company);
+    if (view !== viewedProfile) return;
+    view.company = company;
+    view.jobId = job?.id;
+    renderViewedProfile();
+    if (company.employer_photo && thread) showThreadLogo(thread, view);
   } catch (error) {
-    if (version === companyVersion) companyPreview.textContent = t(error.message) || t('error');
+    if (view === viewedProfile) publicProfileContent.textContent = t(error.message) || t('error');
   }
 }
 
-async function showThreadLogo(thread, version) {
+async function showThreadLogo(thread, view) {
   try {
     const response = await fetch(`/api/thread-employer-photo?id=${thread}`, {
       headers: {'X-Telegram-Init-Data': telegram.initData},
     });
     if (!response.ok) return;
     const blob = await response.blob();
-    if (version !== companyVersion || !companyDialog.open) return;
-    const image = document.createElement('img');
-    image.className = 'employer-logo';
-    image.alt = '';
-    companyPreview.prepend(image);
-    setImage(image, blob);
+    if (view !== viewedProfile) return;
+    view.photo = blob;
+    renderViewedProfile();
   } catch {
     // The company profile remains usable if its optional image cannot load.
   }
 }
 
-companyDialog.querySelector('[data-dismiss]').onclick = () => companyDialog.close();
+function openCandidate(candidate) {
+  const view = showPublicProfile('profile');
+  view.candidate = candidate;
+  renderViewedProfile();
+}
+
+function renderViewedProfile() {
+  if (!viewedProfile) return;
+  document.querySelector('#public-profile-heading').textContent = t(viewedProfile.kind);
+  const {company, candidate, jobId, photo} = viewedProfile;
+  if (!company && !candidate) return;
+  publicProfileContent.replaceChildren();
+  if (company) {
+    if (company.employer_photo && jobId) employerLogo(publicProfileContent, jobId);
+    if (photo) {
+      const image = document.createElement('img');
+      image.className = 'employer-logo';
+      image.alt = '';
+      publicProfileContent.append(image);
+      setImage(image, photo);
+    }
+    companySummary(publicProfileContent, company);
+  } else {
+    seekerSummary(publicProfileContent, candidate);
+    const files = append(publicProfileContent, 'div', '');
+    files.className = 'attachment';
+    for (const kind of candidate.files) attachment(files, kind, candidate.id);
+  }
+}
+
+publicProfileBack.onclick = () => {
+  const {scroll, trigger} = viewedProfile;
+  viewedProfile = null;
+  renderView(false);
+  if (trigger?.isConnected) trigger.focus({preventScroll: true});
+  window.scrollTo(0, scroll);
+};
 
 function jobEmployer(container, job, linked) {
   const district = districts[job.district]?.[currentLanguage] ?? job.district;
@@ -642,24 +683,35 @@ async function searchCandidates() {
     if (!matches.length) candidateResults.textContent = t('noCandidates');
     for (const candidate of matches) {
       const card = append(candidateResults, 'article', '');
-      seekerSummary(card, candidate);
-      const files = append(card, 'div', '');
-      files.className = 'attachment';
-      for (const kind of candidate.files) attachment(files, kind, candidate.id);
+      card.className = 'job-card';
+      const heading = append(card, 'h3', '');
+      const name = append(heading, 'button', candidate.name);
+      name.type = 'button';
+      name.className = 'job-title-button';
+      name.onclick = () => openCandidate(candidate);
+      card.onclick = event => { if (!event.target.closest('button')) openCandidate(candidate); };
+      append(card, 'p', candidate.looking_for);
     }
   } catch (error) {
     if (version === candidateVersion) candidateResults.textContent = t(error.message) || t('error');
   }
 }
 
-function renderView() {
+function renderView(refresh = true) {
   const inboxOpen = window.inboxUI?.active();
+  publicProfile.hidden = !viewedProfile;
+  document.querySelector('#inbox-screen').hidden = !inboxOpen || Boolean(viewedProfile);
+  if (viewedProfile) {
+    for (const id of ['settings', 'employee', 'employer', 'job-detail']) document.getElementById(id).hidden = true;
+    renderViewedProfile();
+    return;
+  }
   const showJob = !settingsOpen && !inboxOpen && role === 'employee' && selectedJob;
   document.querySelector('#settings').hidden = !settingsOpen;
   document.querySelector('#employee').hidden = settingsOpen || inboxOpen || role !== 'employee' || Boolean(showJob);
   document.querySelector('#employer').hidden = settingsOpen || inboxOpen || role !== 'employer';
   jobDetail.hidden = !showJob;
-  if (showJob) renderJobDetails(selectedJob);
+  if (showJob && refresh) renderJobDetails(selectedJob);
   const showSummary = settingsOpen && Boolean(role) && !profileEditing;
   profileSummary.hidden = !showSummary;
   themeSetting.hidden = !showSummary;
@@ -673,8 +725,8 @@ function renderView() {
   companyFields.hidden = companyFields.disabled = role !== 'employer';
   if (!detailsForm.hidden) renderOwnFiles();
   if (showSummary) renderProfileSummary();
-  if (!settingsOpen && !inboxOpen && role === 'employee' && !showJob) searchJobs();
-  if (!settingsOpen && !inboxOpen && role === 'employer') {
+  if (refresh && !settingsOpen && !inboxOpen && role === 'employee' && !showJob) searchJobs();
+  if (refresh && !settingsOpen && !inboxOpen && role === 'employer') {
     if (!listing.elements.employer.value && details.company) listing.elements.employer.value = details.company;
     showMine();
     searchCandidates();
@@ -719,6 +771,7 @@ language.onchange = async () => {
   }
 };
 function openSettings() {
+  viewedProfile = null;
   window.inboxUI?.close();
   selectedJob = null;
   settingsOpen = true;
@@ -730,6 +783,7 @@ function openSettings() {
 
 profileButton.onclick = openSettings;
 document.querySelector('#home').onclick = () => {
+  viewedProfile = null;
   if (!role) {
     if (!settingsOpen && !profileButton.hidden) openSettings();
     return;

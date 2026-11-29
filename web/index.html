@@ -173,16 +173,14 @@
       </form>
       <div id="candidate-results" class="list" aria-live="polite"></div>
     </section>
-  </main>
-  <dialog id="company-dialog" aria-labelledby="company-dialog-heading">
-    <div class="company-sheet">
-      <div class="panel-heading">
-        <h2 id="company-dialog-heading" data-label="companyProfile"></h2>
-        <button type="button" class="icon-button" data-dismiss>×</button>
+    <section id="public-profile" aria-labelledby="public-profile-heading" hidden>
+      <div class="panel-heading public-profile-heading">
+        <h2 id="public-profile-heading"></h2>
+        <button id="public-profile-back" class="secondary" type="button" data-label="back"></button>
       </div>
-      <div id="company-preview" aria-live="polite"></div>
-    </div>
-  </dialog>
+      <article id="public-profile-content" aria-live="polite"></article>
+    </section>
+  </main>
   <dialog id="apply-dialog" aria-labelledby="apply-heading">
     <form id="apply-form" method="dialog">
       <div class="panel-heading">

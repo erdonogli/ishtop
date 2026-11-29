@@ -107,6 +107,7 @@ function selectThread(thread, confirmed = false) {
 }
 
 function openInbox(thread = null, confirmed = false) {
+  viewedProfile = null;
   settingsOpen = false;
   selectedJob = null;
   profileNotice = '';
