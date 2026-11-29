@@ -8,6 +8,7 @@ from districts import district_id
 
 ROOT = Path(__file__).resolve().parent
 SHIFTS = ('kunduz', 'kechki', 'tungi')
+ROLES = ('employee', 'employer')
 TEXT_FIELDS = {'title': 100, 'employer': 100, 'district': 100, 'hours': 80, 'contact': 250}
 
 
@@ -19,9 +20,26 @@ def database():
             connection.execute('''CREATE TABLE IF NOT EXISTS jobs (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, owner INTEGER NOT NULL, listing TEXT NOT NULL
             )''')
+            connection.execute('''CREATE TABLE IF NOT EXISTS profiles (
+                owner INTEGER PRIMARY KEY, role TEXT NOT NULL
+            )''')
             yield connection
     finally:
         connection.close()
+
+
+def profile_role(owner):
+    with database() as connection:
+        row = connection.execute('SELECT role FROM profiles WHERE owner = ?', (owner,)).fetchone()
+    return row[0] if row else None
+
+
+def save_profile_role(owner, role):
+    if role not in ROLES:
+        raise ValueError('Invalid role')
+    with database() as connection:
+        connection.execute('''INSERT INTO profiles (owner, role) VALUES (?, ?)
+            ON CONFLICT(owner) DO UPDATE SET role = excluded.role''', (owner, role))
 
 
 def list_jobs(owner=None):

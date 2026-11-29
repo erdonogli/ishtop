@@ -12,17 +12,28 @@
   <main>
     <header>
       <h1>Ish Yaqin</h1>
+      <button id="profile" type="button" data-label="profile" hidden></button>
       <select id="language">
         <option value="uz">O‘zbekcha</option>
         <option value="ru">Русский</option>
         <option value="en">English</option>
       </select>
     </header>
-    <h2 data-label="choose"></h2>
-    <nav>
-      <button type="button" data-role="employee" data-label="employee" aria-pressed="false"></button>
-      <button type="button" data-role="employer" data-label="employer" aria-pressed="false"></button>
-    </nav>
+    <p id="profile-status" role="status"></p>
+    <section id="settings" hidden>
+      <h2 data-label="settings"></h2>
+      <form id="profile-form">
+        <label><span data-label="role"></span>
+          <select name="role" required>
+            <option value="" data-label="choose" disabled></option>
+            <option value="employee" data-label="employee"></option>
+            <option value="employer" data-label="employer"></option>
+          </select>
+        </label>
+        <button data-label="save"></button>
+        <button type="button" id="back" data-label="back" hidden></button>
+      </form>
+    </section>
     <section id="employee" hidden>
       <h2 data-label="browse"></h2>
       <form id="filters">

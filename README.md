@@ -11,7 +11,7 @@ $env:ISH_YAQIN_BOT_TOKEN = 'your-token'
 python miniapp.py
 ```
 
-Open `http://127.0.0.1:8000` in a browser to preview languages, role selection, and job search. Posting and closing vacancies require a signed session from the Telegram Mini App.
+Open `http://127.0.0.1:8000` in a browser to preview languages and job search. Profile settings, posting, and closing vacancies require a signed session from the Telegram Mini App.
 
 ## Deploy the Mini App on PythonAnywhere
 
@@ -49,7 +49,9 @@ $env:ISH_YAQIN_APP_URL = 'https://your-app.example/'
 python bot.py
 ```
 
-Open the bot in a private chat and send `/start`. Select Employee / Job seeker or Employer, then tap a language to open the Mini App in that role. The role buttons also appear when `ISH_YAQIN_APP_URL` is unset. Job seekers can still use `/ish`, while employer posting requires the hosted Mini App. The bot supports `/ish Chilonzor | 3000000 | kechki` for quick searches in chat. Omit the salary and shift to see all jobs in a district, or send `/ish` to browse the newest entries. If running the bot and Mini App as separate processes, they must use the same SQLite file and `jobs.json` to show the same vacancies.
+With `ISH_YAQIN_APP_URL` set, starting `bot.py` registers Telegram’s **Open** button next to the message field. `/start` offers **Open Mini App** and **Profile settings**. First-time users pick **Job seeker** or **Job poster** in Profile settings. Their choice is saved to their Telegram profile in SQLite. To change it later, tap **Profile** in the Mini App or send `/settings` to the bot to open the same settings screen.
+
+The bot supports `/ish Chilonzor | 3000000 | kechki` for quick searches in chat. Omit the salary and shift to see all jobs in a district, or send `/ish` to browse the newest entries. If running the bot and Mini App as separate processes, they must use the same SQLite file and `jobs.json` to show the same vacancies.
 
 ## Add curated vacancies
 

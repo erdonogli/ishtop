@@ -21,14 +21,10 @@ COPY = {
 }
 EXAMPLE = '/ish Chilonzor | 3000000 | kechki'
 ONBOARDING = {
-    'uz': ('Rolingizni tanlang.', 'Ish izlovchi', 'Ish beruvchi', 'Ilova tilini tanlang.',
-           'Ish izlash uchun /ish buyrug‘idan foydalaning.', 'Ish e’lonini joylash ilovasi hozircha ulanmagan.'),
-    'ru': ('Выберите свою роль.', 'Соискатель', 'Работодатель', 'Выберите язык приложения.',
-           'Для поиска вакансий используйте /ish.', 'Приложение для публикации вакансий пока не подключено.'),
-    'en': ('Choose your role.', 'Employee / Job seeker', 'Employer', 'Choose the app language.',
-           'Use /ish to browse jobs.', 'The vacancy posting app is not connected yet.'),
+    'uz': ('Ilovani ochish', 'Profil sozlamalari', 'Ilova hozircha ulanmagan. Ish izlash uchun /ish buyrug‘idan foydalaning.'),
+    'ru': ('Открыть приложение', 'Настройки профиля', 'Приложение пока не подключено. Для поиска вакансий используйте /ish.'),
+    'en': ('Open Mini App', 'Profile settings', 'The Mini App is not connected yet. Use /ish to browse jobs.'),
 }
-ROLES = ('employee', 'employer')
 
 
 def search(query, jobs):
@@ -92,15 +88,17 @@ def telegram(token, method, **parameters):
         return json.load(response)['result']
 
 
-def miniapp_keyboard(url, role):
+def miniapp_url(url, settings=False):
     parts = urlsplit(url)
     base_query = [(key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True)
-                  if key not in ('lang', 'role')]
-    buttons = []
-    for code, label in LANGUAGES.items():
-        query = urlencode([*base_query, ('lang', code), ('role', role)])
-        buttons.append({'text': label, 'web_app': {'url': urlunsplit(parts._replace(query=query))}})
-    return json.dumps({'inline_keyboard': [buttons]})
+                  if key not in ('role', 'view')]
+    if settings:
+        base_query.append(('view', 'settings'))
+    return urlunsplit(parts._replace(query=urlencode(base_query)))
+
+
+def miniapp_button(url, text, settings=False):
+    return {'text': text, 'web_app': {'url': miniapp_url(url, settings)}}
 
 
 def handle_update(token, app_url, update):
@@ -113,30 +111,28 @@ def handle_update(token, app_url, update):
     language = sender.get('language_code', 'uz').split('-')[0]
     if language not in LANGUAGES:
         language = 'uz'
-    choose, employee, employer, choose_language, browse, unavailable = ONBOARDING[language]
+    open_app, settings, unavailable = ONBOARDING[language]
 
     if callback:
         telegram(token, 'answerCallbackQuery', callback_query_id=callback['id'])
-        action = callback.get('data', '')
-        if action not in ROLES:
+        if callback.get('data') not in ('employee', 'employer'):
             return
-        if app_url:
-            telegram(token, 'sendMessage', chat_id=chat['id'], text=choose_language,
-                     reply_markup=miniapp_keyboard(app_url, action))
-        else:
-            telegram(token, 'sendMessage', chat_id=chat['id'],
-                     text=browse if action == 'employee' else unavailable)
-        return
+        command = '/settings'
+    else:
+        content = message.get('text', '').strip()
+        if not content:
+            return
+        command = content.split(maxsplit=1)[0].split('@', 1)[0]
 
-    content = message.get('text', '').strip()
-    if not content:
-        return
-    command = content.split(maxsplit=1)[0].split('@', 1)[0]
-    if command == '/start':
-        buttons = [{'text': label, 'callback_data': role}
-                   for role, label in zip(ROLES, (employee, employer))]
-        telegram(token, 'sendMessage', chat_id=chat['id'], text=f'Ish Yaqin\n{choose}',
-                 reply_markup=json.dumps({'inline_keyboard': [[button] for button in buttons]}))
+    if command in ('/start', '/settings'):
+        if not app_url:
+            telegram(token, 'sendMessage', chat_id=chat['id'], text=unavailable)
+            return
+        buttons = [[miniapp_button(app_url, settings, settings=True)]]
+        if command == '/start':
+            buttons.insert(0, [miniapp_button(app_url, open_app)])
+        telegram(token, 'sendMessage', chat_id=chat['id'], text='Ish Yaqin',
+                 reply_markup=json.dumps({'inline_keyboard': buttons}))
         return
     for reply in replies(content, language):
         telegram(token, 'sendMessage', chat_id=chat['id'], text=reply)
@@ -149,6 +145,9 @@ def main():
     app_url = os.environ.get('ISH_YAQIN_APP_URL', '')
     if app_url and (urlsplit(app_url).scheme != 'https' or not urlsplit(app_url).hostname):
         raise SystemExit('ISH_YAQIN_APP_URL must be a public HTTPS URL.')
+    if app_url:
+        menu_button = dict(miniapp_button(app_url, 'Open'), type='web_app')
+        telegram(token, 'setChatMenuButton', menu_button=json.dumps(menu_button))
     offset = 0
     while True:
         updates = telegram(token, 'getUpdates', offset=offset, timeout=25,

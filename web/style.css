@@ -10,8 +10,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 main { max-width: 44rem; margin: auto; padding: 1.25rem 1rem 3rem; }
-header, nav { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
-header { justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
 h1 { margin: 0; font-size: 1.9rem; letter-spacing: -.04em; }
 h2 { margin: 1.35rem 0 .75rem; font-size: 1.15rem; }
 button, input, select { font: inherit; border-radius: .65rem; padding: .7rem; min-height: 44px; }
@@ -19,8 +18,7 @@ input, select { border: 1px solid var(--border); background: var(--surface); col
 input, form select { width: 100%; }
 button { border: 1px solid transparent; background: var(--accent); color: #fff; cursor: pointer; font-weight: 650; }
 button:disabled { opacity: .55; cursor: default; }
-nav button { flex: 1 1 9rem; }
-nav button[aria-pressed="false"] { background: var(--surface); color: #18382e; border-color: var(--border); }
+#profile, #back { background: var(--surface); color: #18382e; border-color: var(--border); }
 section { margin-top: 1rem; }
 form, article { background: var(--surface); border: 1px solid var(--border); border-radius: 1rem; padding: 1rem; }
 form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .75rem; align-items: end; }

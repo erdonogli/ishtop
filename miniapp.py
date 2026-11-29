@@ -8,7 +8,7 @@ from urllib.parse import parse_qsl
 from wsgiref.simple_server import WSGIServer, make_server
 
 from districts import DISTRICTS, LANGUAGES
-from job_store import ROOT, close_job, list_jobs, post_job
+from job_store import ROOT, close_job, list_jobs, post_job, profile_role, save_profile_role
 
 
 ASSETS = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'),
@@ -58,9 +58,9 @@ def application(environ, start_response):
             return respond(200, list_jobs())
         if path == '/api/districts':
             return respond(200, {key: dict(zip(LANGUAGES, labels)) for key, labels in DISTRICTS.items()})
-        if path != '/api/my-jobs':
+        if path not in ('/api/my-jobs', '/api/profile'):
             return respond(404, {'error': 'missing'})
-    elif method != 'POST' or path not in ('/api/jobs', '/api/close'):
+    elif method != 'POST' or path not in ('/api/jobs', '/api/close', '/api/profile'):
         return respond(404, {'error': 'missing'})
 
     try:
@@ -68,6 +68,10 @@ def application(environ, start_response):
                               os.environ.get('ISH_YAQIN_BOT_TOKEN'))
     except ValueError:
         return respond(401, {'error': 'telegram'})
+    if path == '/api/profile' and method == 'GET':
+        return respond(200, {'role': profile_role(owner)})
+    if path != '/api/profile' and profile_role(owner) != 'employer':
+        return respond(403, {'error': 'posterOnly'})
     if method == 'GET':
         return respond(200, list_jobs(owner))
 
@@ -76,6 +80,10 @@ def application(environ, start_response):
         if not 0 < length <= 8192:
             raise ValueError('Invalid payload size')
         payload = json.loads(environ['wsgi.input'].read(length))
+        if path == '/api/profile':
+            role = payload.get('role') if isinstance(payload, dict) else None
+            save_profile_role(owner, role)
+            return respond(200, {'role': role})
         if path == '/api/jobs':
             post_job(owner, payload)
             return respond(201, {'ok': True})

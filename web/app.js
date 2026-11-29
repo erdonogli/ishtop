@@ -1,6 +1,8 @@
 const translations = {
   uz: {
-    language: 'Til', choose: 'Davom etish uchun rolni tanlang', employee: 'Ish izlovchi', employer: 'Ish beruvchi',
+    language: 'Til', choose: 'Rolni tanlang', employee: 'Ish izlovchi', employer: 'Ish beruvchi',
+    profile: 'Profil', settings: 'Profil sozlamalari', role: 'Rol', save: 'Saqlash', back: 'Orqaga',
+    posterOnly: 'E’lonlarni boshqarish uchun profil sozlamalarida Ish beruvchi rolini tanlang.',
     browse: 'Toshkent shahridagi ishlar', district: 'Toshkent shahri tumani', allDistricts: 'Barcha tumanlar', selectDistrict: 'Tumanni tanlang', minimum: 'Eng kam maosh (so‘m/oy)', shift: 'Smena',
     any: 'Barcha smenalar', kunduz: 'Kunduzgi', kechki: 'Kechki', tungi: 'Tungi', search: 'Qidirish',
     post: 'Ish e’lonini joylash', title: 'Lavozim', company: 'Ish beruvchi nomi', salary: 'Maosh (so‘m/oy)',
@@ -12,6 +14,8 @@ const translations = {
   },
   ru: {
     language: 'Язык', choose: 'Выберите роль', employee: 'Соискатель', employer: 'Работодатель',
+    profile: 'Профиль', settings: 'Настройки профиля', role: 'Роль', save: 'Сохранить', back: 'Назад',
+    posterOnly: 'Чтобы управлять вакансиями, выберите роль работодателя в настройках профиля.',
     browse: 'Вакансии в Ташкенте', district: 'Район Ташкента', allDistricts: 'Все районы', selectDistrict: 'Выберите район', minimum: 'Минимальная зарплата (сум/мес.)', shift: 'Смена',
     any: 'Любая смена', kunduz: 'Дневная', kechki: 'Вечерняя', tungi: 'Ночная', search: 'Найти',
     post: 'Разместить вакансию', title: 'Должность', company: 'Название работодателя', salary: 'Зарплата (сум/мес.)',
@@ -22,7 +26,9 @@ const translations = {
     published: 'Вакансия опубликована.', closed: 'Вакансия закрыта.', loading: 'Загрузка…', apply: 'Откликнуться', unit: 'сум/мес.',
   },
   en: {
-    language: 'Language', choose: 'Choose how you’ll use Ish Yaqin', employee: 'Employee / Job seeker', employer: 'Employer',
+    language: 'Language', choose: 'Choose a role', employee: 'Job seeker', employer: 'Job poster',
+    profile: 'Profile', settings: 'Profile settings', role: 'Role', save: 'Save', back: 'Back',
+    posterOnly: 'Select Job poster in Profile settings to manage vacancies.',
     browse: 'Find jobs in Tashkent', district: 'Tashkent city district', allDistricts: 'All districts', selectDistrict: 'Select a district', minimum: 'Minimum pay (UZS/month)', shift: 'Shift',
     any: 'Any shift', kunduz: 'Day', kechki: 'Evening', tungi: 'Night', search: 'Find jobs',
     post: 'Post a job', title: 'Job title', company: 'Employer name', salary: 'Pay (UZS/month)',
@@ -39,16 +45,20 @@ telegram?.ready();
 telegram?.expand();
 const params = new URLSearchParams(location.search);
 const language = document.querySelector('#language');
-const roles = [...document.querySelectorAll('[data-role]')];
+const profileButton = document.querySelector('#profile');
+const profileForm = document.querySelector('#profile-form');
+const profileStatus = document.querySelector('#profile-status');
+const backButton = document.querySelector('#back');
 const filters = document.querySelector('#filters');
 const listing = document.querySelector('#listing');
 const results = document.querySelector('#results');
 const mine = document.querySelector('#my-jobs');
 const status = document.querySelector('#employer-status');
 const validLanguage = value => Object.hasOwn(translations, value);
-let currentLanguage = [params.get('lang'), localStorage.getItem('language'), telegram?.initDataUnsafe?.user?.language_code, 'uz'].find(validLanguage);
-const initialRole = params.get('role');
-let role = roles.some(button => button.dataset.role === initialRole) ? initialRole : undefined;
+let currentLanguage = [params.get('lang'), localStorage.getItem('language'), telegram?.initDataUnsafe?.user?.language_code?.split('-')[0], 'uz'].find(validLanguage);
+let role = null;
+let settingsOpen = false;
+let profileNotice = '';
 let notice = '';
 let searchVersion = 0;
 let districts = {};
@@ -56,11 +66,11 @@ const t = key => translations[currentLanguage][key];
 
 async function api(path, payload) {
   const headers = {};
-  if (path === '/api/my-jobs' || payload) headers['X-Telegram-Init-Data'] = telegram?.initData || '';
+  if (path === '/api/my-jobs' || path === '/api/profile' || payload) headers['X-Telegram-Init-Data'] = telegram?.initData || '';
   if (payload) headers['Content-Type'] = 'application/json';
   const response = await fetch(path, payload ? {method: 'POST', headers, body: JSON.stringify(payload)} : {headers});
   if (!response.ok) {
-    throw new Error(({401: 'telegram', 400: 'invalid'})[response.status] || 'error');
+    throw new Error(({401: 'telegram', 400: 'invalid', 403: 'posterOnly'})[response.status] || 'error');
   }
   return response.json();
 }
@@ -139,15 +149,14 @@ async function showMine() {
   }
 }
 
-function selectRole(selected) {
-  role = selected;
-  for (const button of roles) {
-    const active = button.dataset.role === role;
-    button.setAttribute('aria-pressed', String(active));
-    document.getElementById(button.dataset.role).hidden = !active;
-  }
-  if (role === 'employee') searchJobs();
-  if (role === 'employer') showMine();
+function renderView() {
+  document.querySelector('#settings').hidden = !settingsOpen;
+  document.querySelector('#employee').hidden = settingsOpen || role !== 'employee';
+  document.querySelector('#employer').hidden = settingsOpen || role !== 'employer';
+  backButton.hidden = !role;
+  profileStatus.textContent = profileNotice ? t(profileNotice) : '';
+  if (!settingsOpen && role === 'employee') searchJobs();
+  if (!settingsOpen && role === 'employer') showMine();
 }
 
 function renderLanguage() {
@@ -159,7 +168,7 @@ function renderLanguage() {
     option.textContent = districts[option.value][currentLanguage];
   }
   setNotice(notice);
-  selectRole(role);
+  renderView();
 }
 
 language.onchange = () => {
@@ -167,7 +176,34 @@ language.onchange = () => {
   localStorage.setItem('language', currentLanguage);
   renderLanguage();
 };
-for (const button of roles) button.onclick = () => selectRole(button.dataset.role);
+function openSettings() {
+  profileForm.elements.role.value = role || '';
+  settingsOpen = true;
+  profileNotice = '';
+  renderView();
+}
+
+profileButton.onclick = openSettings;
+backButton.onclick = () => {
+  settingsOpen = false;
+  profileNotice = '';
+  renderView();
+};
+profileForm.onsubmit = async event => {
+  event.preventDefault();
+  const save = profileForm.querySelector('[data-label="save"]');
+  save.disabled = true;
+  try {
+    ({role} = await api('/api/profile', {role: profileForm.elements.role.value}));
+    settingsOpen = false;
+    profileNotice = '';
+  } catch (error) {
+    profileNotice = t(error.message) ? error.message : 'error';
+  } finally {
+    save.disabled = false;
+    renderView();
+  }
+};
 filters.onsubmit = event => { event.preventDefault(); searchJobs(); };
 listing.hidden = !telegram?.initData;
 if (listing.hidden) {
@@ -192,7 +228,30 @@ listing.onsubmit = async event => {
     button.disabled = false;
   }
 };
+async function loadProfile() {
+  if (!telegram?.initData) {
+    role = 'employee';
+    renderView();
+    return;
+  }
+  profileNotice = 'loading';
+  renderView();
+  try {
+    ({role} = await api('/api/profile'));
+    profileButton.hidden = false;
+    if (!role || params.get('view') === 'settings') {
+      openSettings();
+      return;
+    }
+    profileNotice = '';
+  } catch (error) {
+    profileNotice = t(error.message) ? error.message : 'error';
+  }
+  renderView();
+}
+
 renderLanguage();
+loadProfile();
 
 async function loadDistricts() {
   try {
