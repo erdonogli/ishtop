@@ -209,6 +209,6 @@ class LocalServer(ThreadingMixIn, WSGIServer):
 if __name__ == '__main__':
     host = os.environ.get('ISH_YAQIN_HOST', '127.0.0.1')
     port = int(os.environ.get('PORT', '8000'))
-    print(f'Ish Yaqin Mini App listening on {host}:{port}', flush=True)
+    print(f'Ish Top Mini App listening on {host}:{port}', flush=True)
     with make_server(host, port, application, server_class=LocalServer) as server:
         server.serve_forever()

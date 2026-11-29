@@ -67,7 +67,7 @@ def replies(message, language='uz', jobs=None):
     if command == '/districts':
         return ['\n'.join(district_name(district, language) for district in DISTRICTS)]
     if command != '/ish':
-        return [f'Ish Yaqin\n{intro}\n\n{EXAMPLE}\n/ish Chilonzor\n/ish\n/districts\n/language\n/settings\n/inbox\n\nkunduz / kechki / tungi']
+        return [f'Ish Top\n{intro}\n\n{EXAMPLE}\n/ish Chilonzor\n/ish\n/districts\n/language\n/settings\n/inbox\n\nkunduz / kechki / tungi']
     try:
         matches = search(arguments[0] if arguments else '', list_jobs() if jobs is None else jobs)
     except ValueError:
@@ -188,8 +188,7 @@ def handle_update(token, app_url, update):
         elif command == '/inbox':
             buttons, title = [[miniapp_button(app_url, inbox, 'inbox')]], inbox
         else:
-            buttons, title = [[miniapp_button(app_url, open_app)],
-                              [miniapp_button(app_url, inbox, 'inbox'), miniapp_button(app_url, settings, 'settings')]], 'Ish Yaqin\n/language · /settings · /inbox'
+            buttons, title = [[miniapp_button(app_url, open_app)]], 'Ish Top'
         telegram(token, 'sendMessage', chat_id=owner, text=title, reply_markup=json.dumps({'inline_keyboard': buttons}))
         return
     try:
@@ -229,7 +228,7 @@ def main():
         except (URLError, TimeoutError):
             print('Could not register the Telegram menu button. Check Telegram connectivity.', flush=True)
     commands = [{'command': command, 'description': label} for command, label in (
-        ('start', 'Open Ish Yaqin'), ('ish', 'Search jobs'), ('language', 'Choose a language'),
+        ('start', 'Open Ish Top'), ('ish', 'Search jobs'), ('language', 'Choose a language'),
         ('settings', 'Change profile settings'), ('inbox', 'Open messages'))]
     try:
         telegram(token, 'setMyCommands', commands=json.dumps(commands))

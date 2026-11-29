@@ -458,6 +458,12 @@ function renderLanguage() {
   language.setAttribute('aria-label', t('language'));
   document.documentElement.lang = currentLanguage;
   for (const node of document.querySelectorAll('[data-label]')) node.textContent = t(node.dataset.label);
+  for (const icon of document.querySelectorAll('[data-icon-label]')) {
+    const label = t(icon.dataset.iconLabel);
+    if (!label) continue;
+    icon.setAttribute('aria-label', label);
+    icon.title = label;
+  }
   for (const button of document.querySelectorAll('[data-dismiss]')) button.setAttribute('aria-label', t('dismiss'));
   renderExperience();
   for (const option of document.querySelectorAll('[name="district"] option[value]:not([value=""])')) {
@@ -490,6 +496,16 @@ function openSettings() {
 }
 
 profileButton.onclick = openSettings;
+document.querySelector('#home').onclick = () => {
+  if (!role) {
+    if (!settingsOpen && !profileButton.hidden) openSettings();
+    return;
+  }
+  window.inboxUI?.close();
+  settingsOpen = false;
+  profileNotice = '';
+  renderView();
+};
 backButton.onclick = () => {
   settingsOpen = false;
   profileNotice = '';

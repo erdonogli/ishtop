@@ -1,4 +1,4 @@
-# Ish Yaqin
+# Ish Top
 
 A Telegram bot and Mini App covering all 12 [Tashkent city districts](https://tashkent.uz/uz/city/districts), available in Uzbek, Russian, and English. Job seekers can search across the city or filter by district, monthly pay, and shift. Employers must choose a city district when publishing and can close their own listings. District labels are localized. Other listing details appear as entered by the employer.
 
@@ -49,7 +49,7 @@ $env:ISH_YAQIN_APP_URL = 'https://your-app.example/'
 python bot.py
 ```
 
-With `ISH_YAQIN_APP_URL` set, starting `bot.py` registers Telegram’s **Open** button next to the message field. `/start` offers **Open Mini App** and **Profile settings**. First-time users pick **Job seeker** or **Job poster** in Profile settings. Their choice is saved to their Telegram profile in SQLite. To change it later, tap **Profile** in the Mini App or send `/settings` to the bot to open the same settings screen.
+With `ISH_YAQIN_APP_URL` set, starting `bot.py` registers Telegram’s **Open** button next to the message field. `/start` shows only **Open Mini App**. First-time users pick **Job seeker** or **Job poster** in Profile settings. Their choice is saved to their Telegram profile in SQLite. To change it later, tap **Profile** in the Mini App or send `/settings` to the bot.
 
 Job seekers can save their display name, bio, residential district, experience, target job, profile photo (JPEG or PNG, up to 512 KB), and CV (PDF, up to 2 MB). Profiles are private by default. Enabling visibility shares the profile and uploads with signed-in users who choose the Job poster role. Job posters can save a company name and search shared profiles by target job, name, or experience. The directory shows up to 50 matches per search. Profile data and files are stored in the existing SQLite database.
 

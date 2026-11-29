@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ish Yaqin</title>
+  <title>Ish Top</title>
   <link rel="stylesheet" href="/style.css">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="/app.js" defer></script>
@@ -12,14 +12,24 @@
 <body>
   <main>
     <header>
-      <h1>Ish Yaqin</h1>
-      <button id="inbox-button" type="button" hidden><span data-label="inbox"></span><span id="unread" class="unread" hidden></span></button>
-      <button id="profile" type="button" data-label="profile" hidden></button>
-      <select id="language">
-        <option value="uz">O‘zbekcha</option>
-        <option value="ru">Русский</option>
-        <option value="en">English</option>
-      </select>
+      <h1><button id="home" type="button">Ish Top</button></h1>
+      <div class="header-actions">
+        <button id="inbox-button" class="header-icon" type="button" data-icon-label="inbox" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8m-8 3h5"/></svg>
+          <span id="unread" class="unread" hidden></span>
+        </button>
+        <button id="profile" class="header-icon" type="button" data-icon-label="profile" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/></svg>
+        </button>
+        <label class="header-icon language-picker" data-icon-label="language">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4a13 13 0 0 1 0 16m0-16a13 13 0 0 0 0 16"/></svg>
+          <select id="language">
+            <option value="uz">O‘zbekcha</option>
+            <option value="ru">Русский</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+      </div>
     </header>
     <p id="profile-status" role="status"></p>
     <section id="settings" hidden>

@@ -11,7 +11,7 @@ Object.assign(translations.ru, {
   applicant: 'Соискатель', unavailable: 'Вакансия или переписка недоступна.',
 });
 Object.assign(translations.en, {
-  inbox: 'Inbox', applyNow: 'Apply in Ish Yaqin', sendApplication: 'Send application',
+  inbox: 'Inbox', applyNow: 'Apply in Ish Top', sendApplication: 'Send application',
   applicationNote: 'Message to the employer (optional)', applicationSent: 'Application sent.',
   yourMessage: 'Your message', sendMessage: 'Send message', noThreads: 'You have no conversations yet.',
   applicant: 'Job applicant', unavailable: 'This vacancy or conversation is unavailable.',
@@ -58,7 +58,7 @@ async function refreshInbox() {
     if (version !== inboxVersion) return;
     const unread = items.reduce((count, item) => count + item.unread, 0);
     unreadBadge.hidden = !unread;
-    unreadBadge.textContent = unread;
+    unreadBadge.textContent = unread > 99 ? '99+' : unread;
     if (!inboxOpen) return;
     if (!thread) {
       showThreads(items);
@@ -82,7 +82,7 @@ async function refreshInbox() {
     }
     const remaining = unread - item.unread;
     unreadBadge.hidden = !remaining;
-    unreadBadge.textContent = remaining;
+    unreadBadge.textContent = remaining > 99 ? '99+' : remaining;
   } catch (error) {
     if (version !== inboxVersion || !inboxOpen) return;
     (thread ? messageList : threadList).textContent = t(error.message) || t('error');
