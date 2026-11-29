@@ -209,12 +209,15 @@ def profile_file(owner, kind, candidate_id=None):
 def list_jobs(owner=None):
     with database() as connection:
         if owner is None:
-            rows = connection.execute('SELECT id, listing FROM jobs ORDER BY id DESC').fetchall()
+            rows = connection.execute('''SELECT j.id, j.listing, EXISTS(
+                SELECT 1 FROM profile_files f WHERE f.owner = j.owner AND f.kind = 'logo'
+            ) FROM jobs j ORDER BY j.id DESC''').fetchall()
         else:
             rows = connection.execute(
-                'SELECT id, listing FROM jobs WHERE owner = ? ORDER BY id DESC', (owner,)
+                'SELECT id, listing, 0 FROM jobs WHERE owner = ? ORDER BY id DESC', (owner,)
             ).fetchall()
-    jobs = [dict(json.loads(listing), id=job_id, accepts_application=True) for job_id, listing in rows]
+    jobs = [dict(json.loads(listing), id=job_id, accepts_application=True, employer_photo=bool(photo))
+            for job_id, listing, photo in rows]
     if owner is None:
         jobs.extend(json.loads((ROOT / 'jobs.json').read_text(encoding='utf-8-sig')))
     normalized = []
@@ -225,6 +228,26 @@ def list_jobs(owner=None):
         elif owner is not None:
             normalized.append(job)
     return normalized
+
+
+def employer_for_job(job_id):
+    with database() as connection:
+        row = connection.execute('''SELECT j.listing, d.details, EXISTS(
+                SELECT 1 FROM profile_files f WHERE f.owner = j.owner AND f.kind = 'logo'
+            ) FROM jobs j LEFT JOIN profile_details d ON d.owner = j.owner WHERE j.id = ?''', (job_id,)).fetchone()
+    if row is None:
+        return None
+    listing, details, photo = row
+    stored = json.loads(details) if details else {}
+    company = {key: stored[key] for key in COMPANY_FIELDS if stored.get(key)}
+    company.setdefault('company', json.loads(listing)['employer'])
+    return dict(company, employer_photo=bool(photo))
+
+
+def employer_photo_for_job(job_id):
+    with database() as connection:
+        return connection.execute('''SELECT f.mime, f.content FROM jobs j JOIN profile_files f
+            ON f.owner = j.owner AND f.kind = 'logo' WHERE j.id = ?''', (job_id,)).fetchone()
 
 
 def post_job(owner, data):

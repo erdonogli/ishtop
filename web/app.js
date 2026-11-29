@@ -1,7 +1,10 @@
 const translations = {
   uz: {
     language: 'Til', choose: 'Rolni tanlang', employee: 'Ish izlovchi', employer: 'Ish beruvchi',
+    theme: 'Ko‘rinish', themeSystem: 'Qurilma sozlamasi', themeLight: 'Yorug‘', themeDark: 'Qorong‘i',
     profile: 'Profil', settings: 'Profil sozlamalari', role: 'Rol', save: 'Saqlash', back: 'Orqaga',
+    editProfile: 'Profilni tahrirlash', cancelEdit: 'Bekor qilish', changePhoto: 'Rasmni almashtirish',
+    sharedProfile: 'Profilingiz ish beruvchilarga ko‘rinadi.', privateProfile: 'Profilingiz yashirin. Uni ish beruvchilarga ko‘rsatish uchun tahrirlash bo‘limida ulashishni yoqing.',
     displayName: 'Ism', lookingFor: 'Qanday ish izlayapsiz?', homeDistrict: 'Yashash tumani', outside: 'Toshkent shahridan tashqarida',
     bio: 'O‘zingiz haqingizda', experience: 'Avvalgi ish tajribasi', photoUpload: 'Profil rasmini tanlang',
     addJob: 'Ish qo‘shish', years: 'Ishlagan yillaringiz', jobDetails: 'Ish tafsilotlari', skills: 'Ko‘nikmalar',
@@ -9,6 +12,7 @@ const translations = {
     saveExperienceHint: 'O‘zgarishlarni saqlash uchun “Profilni saqlash” tugmasini bosing.',
     logoUpload: 'Kompaniya logotipini tanlang', imageHint: 'JPG yoki PNG · 512 KB gacha',
     industry: 'Faoliyat sohasi', companyAbout: 'Kompaniya haqida', companyAddress: 'Ofis manzili',
+    companyProfile: 'Kompaniya profili', companyVisibility: 'Faol vakansiyalaringizni ko‘rayotganlar ushbu kompaniya profilini ham ko‘rishi mumkin.',
     companyWebsite: 'Veb-sayt', companyContact: 'Bog‘lanish uchun telefon yoki Telegram',
     cvUpload: 'Rezyume (PDF, 2 MB gacha)', visibility: 'Profilim, suratim va rezyumemni ish beruvchilarga ko‘rsatish',
     saveProfile: 'Profilni saqlash', savedProfile: 'Profil saqlandi.', candidates: 'Ish izlovchilar',
@@ -27,7 +31,10 @@ const translations = {
   },
   ru: {
     language: 'Язык', choose: 'Выберите роль', employee: 'Соискатель', employer: 'Работодатель',
+    theme: 'Оформление', themeSystem: 'Как на устройстве', themeLight: 'Светлое', themeDark: 'Тёмное',
     profile: 'Профиль', settings: 'Настройки профиля', role: 'Роль', save: 'Сохранить', back: 'Назад',
+    editProfile: 'Редактировать профиль', cancelEdit: 'Отмена', changePhoto: 'Заменить изображение',
+    sharedProfile: 'Ваш профиль виден работодателям.', privateProfile: 'Ваш профиль скрыт. Чтобы показать его работодателям, включите видимость при редактировании.',
     displayName: 'Имя', lookingFor: 'Какую работу вы ищете?', homeDistrict: 'Район проживания', outside: 'За пределами Ташкента',
     bio: 'О себе', experience: 'Предыдущий опыт работы', photoUpload: 'Выберите фото профиля',
     addJob: 'Добавить работу', years: 'Годы работы', jobDetails: 'Описание работы', skills: 'Навыки',
@@ -35,6 +42,7 @@ const translations = {
     saveExperienceHint: 'Нажмите «Сохранить профиль», чтобы сохранить изменения.',
     logoUpload: 'Выберите логотип компании', imageHint: 'JPG или PNG · до 512 КБ',
     industry: 'Сфера деятельности', companyAbout: 'О компании', companyAddress: 'Адрес офиса',
+    companyProfile: 'Профиль компании', companyVisibility: 'Пользователи, просматривающие ваши открытые вакансии, могут увидеть этот профиль компании.',
     companyWebsite: 'Сайт', companyContact: 'Телефон или Telegram для связи',
     cvUpload: 'Резюме (PDF, до 2 МБ)', visibility: 'Показывать мой профиль, фото и резюме работодателям',
     saveProfile: 'Сохранить профиль', savedProfile: 'Профиль сохранён.', candidates: 'Соискатели',
@@ -53,7 +61,10 @@ const translations = {
   },
   en: {
     language: 'Language', choose: 'Choose a role', employee: 'Job seeker', employer: 'Job poster',
+    theme: 'Appearance', themeSystem: 'System default', themeLight: 'Light', themeDark: 'Dark',
     profile: 'Profile', settings: 'Profile settings', role: 'Role', save: 'Save', back: 'Back',
+    editProfile: 'Edit profile', cancelEdit: 'Cancel', changePhoto: 'Change image',
+    sharedProfile: 'Your profile is visible to job posters.', privateProfile: 'Your profile is private. Edit your profile to share it with job posters.',
     displayName: 'Display name', lookingFor: 'What job are you looking for?', homeDistrict: 'District you live in', outside: 'Outside Tashkent city',
     bio: 'Bio', experience: 'Previous work experience', photoUpload: 'Choose profile photo',
     addJob: 'Add job', years: 'Years worked', jobDetails: 'Job details', skills: 'Skills',
@@ -61,6 +72,7 @@ const translations = {
     saveExperienceHint: 'Tap Save profile to keep your changes.',
     logoUpload: 'Choose company logo', imageHint: 'JPG or PNG · up to 512 KB',
     industry: 'Industry', companyAbout: 'About the company', companyAddress: 'Office address',
+    companyProfile: 'Company profile', companyVisibility: 'People viewing your open vacancies can also see this company profile.',
     companyWebsite: 'Website', companyContact: 'Contact phone or Telegram',
     cvUpload: 'CV (PDF, up to 2 MB)', visibility: 'Show my profile, photo, and CV to job posters',
     saveProfile: 'Save profile', savedProfile: 'Profile saved.', candidates: 'Job seekers',
@@ -89,6 +101,8 @@ const profileForm = document.querySelector('#profile-form');
 const detailsForm = document.querySelector('#profile-details');
 const seekerFields = document.querySelector('#seeker-fields');
 const companyFields = document.querySelector('#company-fields');
+const companyDialog = document.querySelector('#company-dialog');
+const companyPreview = document.querySelector('#company-preview');
 const profileFields = {
   employee: ['name', 'looking_for', 'district', 'bio'],
   employer: ['company', 'industry', 'company_about', 'company_address', 'company_website', 'company_contact'],
@@ -105,30 +119,60 @@ const skillDialog = document.querySelector('#skill-dialog');
 const candidateForm = document.querySelector('#candidate-search');
 const candidateResults = document.querySelector('#candidate-results');
 const profileStatus = document.querySelector('#profile-status');
-const backButton = document.querySelector('#back');
+const editProfile = document.querySelector('#edit-profile');
+const cancelEdit = document.querySelector('#cancel-edit');
+const profileSummary = document.querySelector('#profile-summary');
+const themeSetting = document.querySelector('#theme-setting');
+const themeSelect = document.querySelector('#theme');
 const filters = document.querySelector('#filters');
 const listing = document.querySelector('#listing');
 const results = document.querySelector('#results');
 const mine = document.querySelector('#my-jobs');
 const status = document.querySelector('#employer-status');
 const validLanguage = value => Object.hasOwn(translations, value);
-let currentLanguage = [params.get('lang'), localStorage.getItem('language'), telegram?.initDataUnsafe?.user?.language_code?.split('-')[0], 'uz'].find(validLanguage);
+const deviceLanguages = navigator.languages?.length ? navigator.languages : [navigator.language];
+let currentLanguage = [params.get('lang'), localStorage.getItem('language'),
+  telegram?.initDataUnsafe?.user?.language_code, ...deviceLanguages, 'uz']
+  .map(code => code?.toLowerCase().split(/[-_]/)[0]).find(validLanguage);
+const darkPreference = window.matchMedia?.('(prefers-color-scheme: dark)');
+const systemThemeSupported = darkPreference && (darkPreference.matches || window.matchMedia('(prefers-color-scheme: light)').matches);
+const themes = ['system', 'light', 'dark'];
+const savedTheme = localStorage.getItem('theme');
+let theme = themes.includes(savedTheme) ? savedTheme : 'system';
+
+function applyTheme() {
+  const system = systemThemeSupported ? (darkPreference.matches ? 'dark' : 'light') : telegram?.colorScheme;
+  document.documentElement.dataset.theme = theme === 'system' ? (system === 'dark' ? 'dark' : 'light') : theme;
+  themeSelect.value = theme;
+}
+
+themeSelect.onchange = () => {
+  theme = themeSelect.value;
+  localStorage.setItem('theme', theme);
+  applyTheme();
+};
+darkPreference?.addEventListener?.('change', applyTheme);
+telegram?.onEvent?.('themeChanged', applyTheme);
+applyTheme();
 let role = null;
 let details = {files: []};
 let workHistory = [];
 let skills = [];
 const removals = new Set();
 let settingsOpen = false;
+let profileEditing = false;
 let profileNotice = '';
 let notice = '';
 let searchVersion = 0;
 let candidateVersion = 0;
+let companyVersion = 0;
 let districts = {};
 const t = key => translations[currentLanguage][key];
 
 async function api(path, payload) {
   const headers = {};
-  if (path !== '/api/districts' && (path !== '/api/jobs' || payload)) headers['X-Telegram-Init-Data'] = telegram?.initData || '';
+  const publicRequest = !payload && (path === '/api/districts' || path === '/api/jobs' || path.startsWith('/api/employer?'));
+  if (!publicRequest) headers['X-Telegram-Init-Data'] = telegram?.initData || '';
   if (payload) headers['Content-Type'] = 'application/json';
   const response = await fetch(path, payload ? {method: 'POST', headers, body: JSON.stringify(payload)} : {headers});
   if (!response.ok) {
@@ -144,6 +188,33 @@ function append(container, tag, value) {
   return node;
 }
 
+function employerLogo(container, jobId) {
+  const image = document.createElement('img');
+  image.className = 'employer-logo';
+  image.alt = '';
+  image.loading = 'lazy';
+  image.onerror = () => image.remove();
+  image.src = `/api/employer-photo?job=${encodeURIComponent(jobId)}`;
+  container.append(image);
+}
+
+async function openCompany(job) {
+  const version = ++companyVersion;
+  companyPreview.textContent = t('loading');
+  companyDialog.showModal();
+  try {
+    const company = await api(`/api/employer?job=${encodeURIComponent(job.id)}`);
+    if (version !== companyVersion || !companyDialog.open) return;
+    companyPreview.replaceChildren();
+    if (company.employer_photo) employerLogo(companyPreview, job.id);
+    companySummary(companyPreview, company);
+  } catch (error) {
+    if (version === companyVersion) companyPreview.textContent = t(error.message) || t('error');
+  }
+}
+
+companyDialog.querySelector('[data-dismiss]').onclick = () => companyDialog.close();
+
 function cards(container, jobs, owned = false) {
   container.replaceChildren();
   if (!jobs.length) container.textContent = t(owned ? 'emptyMine' : 'empty');
@@ -151,7 +222,18 @@ function cards(container, jobs, owned = false) {
     const card = append(container, 'article', '');
     append(card, 'h3', job.title);
     const district = districts[job.district]?.[currentLanguage] ?? job.district;
-    append(card, 'p', `${job.employer} · ${district}`);
+    if (!owned && job.accepts_application) {
+      const employer = append(card, 'div', '');
+      employer.className = 'employer-row';
+      if (job.employer_photo) employerLogo(employer, job.id);
+      const name = append(employer, 'button', job.employer);
+      name.type = 'button';
+      name.className = 'employer-link';
+      name.onclick = () => openCompany(job);
+      append(employer, 'span', `· ${district}`);
+    } else {
+      append(card, 'p', `${job.employer} · ${district}`);
+    }
     append(card, 'p', `${Number(job.salary).toLocaleString(currentLanguage)} ${t('unit')}`);
     append(card, 'p', `${t(job.shift)} · ${job.hours}`);
     const handle = /^@[a-zA-Z0-9_]{5,32}$/.test(job.contact);
@@ -217,26 +299,46 @@ async function showMine() {
   }
 }
 
+async function attachmentBlob(kind, candidateId) {
+  const query = new URLSearchParams({kind});
+  if (candidateId) query.set('candidate', candidateId);
+  const response = await fetch(`/api/profile-file?${query}`, {
+    headers: {'X-Telegram-Init-Data': telegram.initData},
+  });
+  if (!response.ok) throw new Error('File unavailable');
+  return response.blob();
+}
+
+function setImage(image, blob) {
+  const url = URL.createObjectURL(blob);
+  image.onload = image.onerror = () => URL.revokeObjectURL(url);
+  image.src = url;
+}
+
+function profileImage(container, kind, file) {
+  const image = document.createElement('img');
+  image.alt = t(kind === 'logo' ? 'logoUpload' : 'viewPhoto');
+  container.append(image);
+  if (file) setImage(image, file);
+  else attachmentBlob(kind).then(blob => {
+    if (image.isConnected) setImage(image, blob);
+  }).catch(() => image.remove());
+}
+
 function attachment(container, kind, candidateId) {
   const button = append(container, 'button', t(kind === 'cv' ? 'downloadCv' : 'viewPhoto'));
   button.type = 'button';
   button.onclick = async () => {
     button.disabled = true;
     try {
-      const query = new URLSearchParams({kind});
-      if (candidateId) query.set('candidate', candidateId);
-      const response = await fetch(`/api/profile-file?${query}`, {
-        headers: {'X-Telegram-Init-Data': telegram.initData},
-      });
-      if (!response.ok) throw new Error('File unavailable');
-      const url = URL.createObjectURL(await response.blob());
+      const blob = await attachmentBlob(kind, candidateId);
       if (kind !== 'cv') {
         const photo = document.createElement('img');
         photo.alt = t('viewPhoto');
-        photo.onload = photo.onerror = () => URL.revokeObjectURL(url);
-        photo.src = url;
+        setImage(photo, blob);
         button.replaceWith(photo);
       } else {
+        const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
         link.download = 'cv.pdf';
@@ -257,37 +359,44 @@ function renderOwnFiles() {
   for (const kind of ['photo', 'cv', 'logo']) {
     const container = document.querySelector(`#own-${kind}`);
     container.replaceChildren();
-    if (!details.files.includes(kind) || removals.has(kind)) continue;
-    attachment(container, kind);
-    const remove = append(container, 'button', t('removeFile'));
+    const input = detailsForm.elements[kind];
+    const file = input.files[0];
+    const saved = details.files.includes(kind) && !removals.has(kind);
+    if (kind !== 'cv') input.closest('.image-picker').hidden = Boolean(file || saved);
+    if (!file && !saved) continue;
+    if (kind === 'cv' && saved) attachment(container, kind);
+    if (kind !== 'cv') profileImage(container, kind, file);
+    const actions = append(container, 'div', '');
+    actions.className = 'photo-actions';
+    if (kind !== 'cv') {
+      const change = append(actions, 'button', t('changePhoto'));
+      change.type = 'button';
+      change.className = 'secondary';
+      change.onclick = () => input.click();
+    }
+    const remove = append(actions, 'button', t('removeFile'));
     remove.type = 'button';
+    remove.className = 'secondary';
     remove.onclick = () => {
+      input.value = '';
       removals.add(kind);
       renderOwnFiles();
     };
   }
 }
 
-function previewImage(input) {
-  const picker = input.closest('.image-picker');
-  const image = picker.querySelector('img');
-  const file = input.files[0];
-  if (image.dataset.url) URL.revokeObjectURL(image.dataset.url);
-  delete image.dataset.url;
-  image.removeAttribute('src');
-  image.hidden = true;
-  picker.querySelector('.picker-avatar span').hidden = false;
-  picker.querySelector('.picker-filename').textContent = file?.name || '';
-  if (file && ['image/jpeg', 'image/png'].includes(file.type) && file.size <= 512 * 1024) {
-    image.dataset.url = URL.createObjectURL(file);
-    image.src = image.dataset.url;
-    image.hidden = false;
-    picker.querySelector('.picker-avatar span').hidden = true;
-  }
-}
-
 for (const input of detailsForm.querySelectorAll('.image-picker input')) {
-  input.onchange = () => previewImage(input);
+  input.onchange = () => {
+    const file = input.files[0];
+    if (file && (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 512 * 1024)) {
+      input.value = '';
+      profileNotice = 'uploadInvalid';
+    } else {
+      profileNotice = '';
+    }
+    profileStatus.textContent = profileNotice ? t(profileNotice) : '';
+    renderOwnFiles();
+  };
 }
 
 function fillDetails() {
@@ -303,8 +412,6 @@ function fillDetails() {
   legacy.textContent = details.experience || '';
   legacy.hidden = !legacy.textContent;
   renderExperience();
-  for (const input of detailsForm.querySelectorAll('.image-picker input')) previewImage(input);
-  renderOwnFiles();
 }
 
 function removeButton(container, label, remove) {
@@ -391,6 +498,63 @@ entryPopup(addSkill, skillDialog, ({skill}, form) => {
   return true;
 });
 
+function seekerSummary(card, profile) {
+  if (profile.name) append(card, 'h3', profile.name);
+  if (profile.looking_for) append(card, 'p', profile.looking_for);
+  if (profile.district) {
+    const label = profile.district === 'outside' ? t('outside') : districts[profile.district]?.[currentLanguage];
+    if (label) append(card, 'p', label);
+  }
+  if (profile.bio) append(card, 'p', profile.bio).className = 'candidate-copy';
+  if (profile.experience || profile.work_history?.length) {
+    append(card, 'strong', t('experience'));
+    if (profile.experience) append(card, 'p', profile.experience).className = 'candidate-copy';
+    if (profile.work_history?.length) {
+      const history = append(card, 'div', '');
+      history.className = 'experience-list';
+      renderWorkHistory(history, profile.work_history);
+    }
+  }
+  if (profile.skills?.length) {
+    append(card, 'strong', t('skills'));
+    const tags = append(card, 'div', '');
+    tags.className = 'skills-list';
+    renderSkills(tags, profile.skills);
+  }
+}
+
+function renderProfileSummary() {
+  profileSummary.replaceChildren();
+  const kind = role === 'employer' ? 'logo' : 'photo';
+  if (details.files.includes(kind)) {
+    const image = append(profileSummary, 'div', '');
+    image.className = 'attachment';
+    profileImage(image, kind);
+  }
+  if (role === 'employee') {
+    seekerSummary(profileSummary, details);
+    if (details.files.includes('cv')) attachment(profileSummary, 'cv');
+    append(profileSummary, 'div', t(details.visible ? 'sharedProfile' : 'privateProfile')).className = 'profile-sharing';
+  } else {
+    companySummary(profileSummary, details);
+  }
+}
+
+function companySummary(container, company) {
+  append(container, 'h3', company.company || t('employer'));
+  const labels = {industry: 'industry', company_about: 'companyAbout', company_address: 'companyAddress',
+    company_website: 'companyWebsite', company_contact: 'companyContact'};
+  const fields = Object.entries(labels).filter(([key]) => company[key]);
+  if (!fields.length) return;
+  const facts = append(container, 'dl', '');
+  facts.className = 'company-facts';
+  for (const [key, label] of fields) {
+    const item = append(facts, 'div', '');
+    append(item, 'dt', t(label));
+    append(item, 'dd', company[key]);
+  }
+}
+
 async function searchCandidates() {
   const version = ++candidateVersion;
   const q = candidateForm.elements.q.value.trim();
@@ -402,29 +566,7 @@ async function searchCandidates() {
     if (!matches.length) candidateResults.textContent = t('noCandidates');
     for (const candidate of matches) {
       const card = append(candidateResults, 'article', '');
-      append(card, 'h3', candidate.name);
-      append(card, 'p', candidate.looking_for);
-      if (candidate.district) {
-        const label = candidate.district === 'outside' ? t('outside') : districts[candidate.district]?.[currentLanguage];
-        if (label) append(card, 'p', label);
-      }
-      if (candidate.bio) append(card, 'p', candidate.bio).className = 'candidate-copy';
-      if (candidate.experience) {
-        append(card, 'strong', t('experience'));
-        append(card, 'p', candidate.experience).className = 'candidate-copy';
-      }
-      if (candidate.work_history?.length) {
-        if (!candidate.experience) append(card, 'strong', t('experience'));
-        const history = append(card, 'div', '');
-        history.className = 'experience-list';
-        renderWorkHistory(history, candidate.work_history);
-      }
-      if (candidate.skills?.length) {
-        append(card, 'strong', t('skills'));
-        const tags = append(card, 'div', '');
-        tags.className = 'skills-list';
-        renderSkills(tags, candidate.skills);
-      }
+      seekerSummary(card, candidate);
       const files = append(card, 'div', '');
       files.className = 'attachment';
       for (const kind of candidate.files) attachment(files, kind, candidate.id);
@@ -439,12 +581,19 @@ function renderView() {
   document.querySelector('#settings').hidden = !settingsOpen;
   document.querySelector('#employee').hidden = settingsOpen || inboxOpen || role !== 'employee';
   document.querySelector('#employer').hidden = settingsOpen || inboxOpen || role !== 'employer';
-  backButton.hidden = !role;
+  const showSummary = settingsOpen && Boolean(role) && !profileEditing;
+  profileSummary.hidden = !showSummary;
+  themeSetting.hidden = !showSummary;
+  editProfile.hidden = !showSummary;
+  cancelEdit.hidden = !(settingsOpen && profileEditing && role);
+  document.querySelector('#profile-heading').textContent = t(profileEditing ? 'editProfile' : 'profile');
   profileStatus.textContent = profileNotice ? t(profileNotice) : '';
-  detailsForm.hidden = !role;
+  detailsForm.hidden = !(settingsOpen && profileEditing && role);
+  profileForm.hidden = !(settingsOpen && profileEditing);
   seekerFields.hidden = seekerFields.disabled = role !== 'employee';
   companyFields.hidden = companyFields.disabled = role !== 'employer';
-  renderOwnFiles();
+  if (!detailsForm.hidden) renderOwnFiles();
+  if (showSummary) renderProfileSummary();
   if (!settingsOpen && !inboxOpen && role === 'employee') searchJobs();
   if (!settingsOpen && !inboxOpen && role === 'employer') {
     if (!listing.elements.employer.value && details.company) listing.elements.employer.value = details.company;
@@ -488,9 +637,9 @@ language.onchange = async () => {
 };
 function openSettings() {
   window.inboxUI?.close();
-  profileForm.elements.role.value = role || '';
-  fillDetails();
   settingsOpen = true;
+  profileEditing = !role;
+  if (!role) profileForm.elements.role.value = '';
   profileNotice = '';
   renderView();
 }
@@ -506,8 +655,15 @@ document.querySelector('#home').onclick = () => {
   profileNotice = '';
   renderView();
 };
-backButton.onclick = () => {
-  settingsOpen = false;
+editProfile.onclick = () => {
+  profileForm.elements.role.value = role;
+  fillDetails();
+  profileEditing = true;
+  profileNotice = '';
+  renderView();
+};
+cancelEdit.onclick = () => {
+  profileEditing = false;
   profileNotice = '';
   renderView();
 };
@@ -516,8 +672,10 @@ profileForm.onsubmit = async event => {
   const save = profileForm.querySelector('[data-label="save"]');
   save.disabled = true;
   try {
+    const firstRole = !role;
     ({role, details} = await api('/api/profile', {role: profileForm.elements.role.value}));
     fillDetails();
+    if (firstRole) profileEditing = false;
     profileNotice = '';
   } catch (error) {
     profileNotice = t(error.message) ? error.message : 'error';
@@ -542,7 +700,7 @@ detailsForm.onsubmit = async event => {
   event.preventDefault();
   const save = detailsForm.querySelector('[data-label="saveProfile"]');
   const roleSave = profileForm.querySelector('[data-label="save"]');
-  save.disabled = roleSave.disabled = backButton.disabled = true;
+  save.disabled = roleSave.disabled = cancelEdit.disabled = true;
   try {
     const fields = detailsForm.elements;
     const payload = Object.fromEntries(profileFields[role].map(field => [field, fields[field].value]));
@@ -553,12 +711,12 @@ detailsForm.onsubmit = async event => {
       else if (removals.has(kind)) payload[kind] = null;
     }
     details = await api('/api/profile-details', payload);
-    fillDetails();
+    profileEditing = false;
     profileNotice = 'savedProfile';
   } catch (error) {
     profileNotice = error.message === 'invalid' ? 'uploadInvalid' : (t(error.message) ? error.message : 'error');
   } finally {
-    save.disabled = roleSave.disabled = backButton.disabled = false;
+    save.disabled = roleSave.disabled = cancelEdit.disabled = false;
     renderView();
   }
 };

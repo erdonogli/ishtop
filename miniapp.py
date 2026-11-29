@@ -10,8 +10,9 @@ from wsgiref.simple_server import WSGIServer, make_server
 from conversations import (acknowledge_notice, apply_for_job, bot_bridge_key, conversations, get_language,
                            pending_notifications, read_thread, send_message, set_language)
 from districts import DISTRICTS, LANGUAGES
-from job_store import (ROLE_FILES, ROOT, UPLOADS, candidates, close_job, list_jobs, post_job, profile_details,
-                       profile_file, profile_role, save_profile_details, save_profile_role)
+from job_store import (ROLE_FILES, ROOT, UPLOADS, candidates, close_job, employer_for_job, employer_photo_for_job,
+                       list_jobs, post_job, profile_details, profile_file, profile_role, save_profile_details,
+                       save_profile_role)
 
 
 ASSETS = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'),
@@ -137,6 +138,22 @@ def application(environ, start_response):
             return respond(200, (ROOT / 'web' / filename).read_bytes(), mime)
         if path == '/api/jobs':
             return respond(200, list_jobs())
+        if path in ('/api/employer', '/api/employer-photo'):
+            query = parse_qs(environ.get('QUERY_STRING', ''))
+            try:
+                job_id = positive_id(int(query.get('job', ['0'])[0]))
+            except ValueError:
+                return respond(400, {'error': 'invalid'})
+            if path == '/api/employer':
+                company = employer_for_job(job_id)
+                if company is not None:
+                    return respond(200, company)
+            else:
+                photo = employer_photo_for_job(job_id)
+                if photo is not None:
+                    mime, content = photo
+                    return respond(200, content, mime)
+            return respond(404, {'error': 'unavailable'})
         if path == '/api/districts':
             return respond(200, {key: dict(zip(LANGUAGES, labels)) for key, labels in DISTRICTS.items()})
         if path not in ('/api/my-jobs', '/api/profile', '/api/candidates', '/api/profile-file'):
