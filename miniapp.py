@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, parse_qsl
 from wsgiref.simple_server import WSGIServer, make_server
 
 from districts import DISTRICTS, LANGUAGES
-from job_store import (ROOT, UPLOADS, candidates, close_job, list_jobs, post_job, profile_details,
+from job_store import (ROLE_FILES, ROOT, UPLOADS, candidates, close_job, list_jobs, post_job, profile_details,
                        profile_file, profile_role, save_profile_details, save_profile_role)
 
 
@@ -72,7 +72,7 @@ def application(environ, start_response):
         return respond(401, {'error': 'telegram'})
     role = profile_role(owner)
     if path == '/api/profile' and method == 'GET':
-        return respond(200, {'role': role, 'details': profile_details(owner)})
+        return respond(200, {'role': role, 'details': profile_details(owner, role)})
     if path not in ('/api/profile', '/api/profile-details', '/api/profile-file') and role != 'employer':
         return respond(403, {'error': 'posterOnly'})
     if method == 'GET':
@@ -86,6 +86,9 @@ def application(environ, start_response):
                 return respond(400, {'error': 'invalid'})
             if candidate and role != 'employer':
                 return respond(403, {'error': 'posterOnly'})
+            allowed_files = ROLE_FILES['employee'] if candidate else ROLE_FILES.get(role, ())
+            if kind not in allowed_files:
+                return respond(404, {'error': 'missing'})
             uploaded = profile_file(owner, kind, int(candidate) if candidate else None)
             if uploaded is None:
                 return respond(404, {'error': 'missing'})
@@ -103,10 +106,10 @@ def application(environ, start_response):
         if path == '/api/profile':
             role = payload.get('role') if isinstance(payload, dict) else None
             save_profile_role(owner, role)
-            return respond(200, {'role': role})
+            return respond(200, {'role': role, 'details': profile_details(owner, role)})
         if path == '/api/profile-details':
             save_profile_details(owner, role, payload)
-            return respond(200, profile_details(owner))
+            return respond(200, profile_details(owner, role))
         if path == '/api/jobs':
             post_job(owner, payload)
             return respond(201, {'ok': True})

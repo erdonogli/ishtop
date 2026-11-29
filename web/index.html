@@ -22,6 +22,39 @@
     <p id="profile-status" role="status"></p>
     <section id="settings" hidden>
       <h2 data-label="settings"></h2>
+      <form id="profile-details" hidden>
+        <fieldset id="seeker-fields" class="wide">
+          <label class="image-picker">
+            <input name="photo" type="file" accept="image/jpeg,image/png">
+            <span class="picker-avatar" aria-hidden="true"><span>+</span><img alt="" hidden></span>
+            <span class="picker-copy"><strong data-label="photoUpload"></strong><small data-label="imageHint"></small><small class="picker-filename"></small></span>
+          </label>
+          <div id="own-photo" class="attachment"></div>
+          <label><span data-label="displayName"></span><input name="name" maxlength="100" autocomplete="name"></label>
+          <label><span data-label="lookingFor"></span><input name="looking_for" maxlength="160"></label>
+          <label><span data-label="homeDistrict"></span><select name="district"><option value="" data-label="selectDistrict"></option><option value="outside" data-label="outside"></option></select></label>
+          <label><span data-label="bio"></span><textarea name="bio" maxlength="1000" rows="3"></textarea></label>
+          <label><span data-label="experience"></span><textarea name="experience" maxlength="2000" rows="4"></textarea></label>
+          <label><span data-label="cvUpload"></span><input name="cv" type="file" accept="application/pdf"></label>
+          <div id="own-cv" class="attachment"></div>
+          <label class="check"><input name="visible" type="checkbox"><span data-label="visibility"></span></label>
+        </fieldset>
+        <fieldset id="company-fields" class="wide" hidden>
+          <label class="image-picker">
+            <input name="logo" type="file" accept="image/jpeg,image/png">
+            <span class="picker-avatar" aria-hidden="true"><span>+</span><img alt="" hidden></span>
+            <span class="picker-copy"><strong data-label="logoUpload"></strong><small data-label="imageHint"></small><small class="picker-filename"></small></span>
+          </label>
+          <div id="own-logo" class="attachment"></div>
+          <label><span data-label="company"></span><input name="company" maxlength="120" autocomplete="organization"></label>
+          <label><span data-label="industry"></span><input name="industry" maxlength="100"></label>
+          <label><span data-label="companyAbout"></span><textarea name="company_about" maxlength="2000" rows="4"></textarea></label>
+          <label><span data-label="companyAddress"></span><input name="company_address" maxlength="250" autocomplete="street-address"></label>
+          <label><span data-label="companyWebsite"></span><input name="company_website" maxlength="250" inputmode="url" autocomplete="url"></label>
+          <label><span data-label="companyContact"></span><input name="company_contact" maxlength="150"></label>
+        </fieldset>
+        <button data-label="saveProfile"></button>
+      </form>
       <form id="profile-form">
         <label><span data-label="role"></span>
           <select name="role" required>
@@ -32,22 +65,6 @@
         </label>
         <button data-label="save"></button>
         <button type="button" id="back" data-label="back" hidden></button>
-      </form>
-      <form id="profile-details" hidden>
-        <fieldset id="seeker-fields" class="wide">
-          <label><span data-label="displayName"></span><input name="name" maxlength="100" autocomplete="name"></label>
-          <label><span data-label="lookingFor"></span><input name="looking_for" maxlength="160"></label>
-          <label><span data-label="homeDistrict"></span><select name="district"><option value="" data-label="selectDistrict"></option><option value="outside" data-label="outside"></option></select></label>
-          <label><span data-label="bio"></span><textarea name="bio" maxlength="1000" rows="3"></textarea></label>
-          <label><span data-label="experience"></span><textarea name="experience" maxlength="2000" rows="4"></textarea></label>
-          <label><span data-label="photoUpload"></span><input name="photo" type="file" accept="image/jpeg,image/png"></label>
-          <div id="own-photo" class="attachment"></div>
-          <label><span data-label="cvUpload"></span><input name="cv" type="file" accept="application/pdf"></label>
-          <div id="own-cv" class="attachment"></div>
-          <label class="check"><input name="visible" type="checkbox"><span data-label="visibility"></span></label>
-        </fieldset>
-        <label id="company-field" class="wide"><span data-label="company"></span><input name="company" maxlength="120" autocomplete="organization"></label>
-        <button data-label="saveProfile"></button>
       </form>
     </section>
     <section id="employee" hidden>
@@ -65,7 +82,7 @@
       <p id="employer-status" role="status"></p>
       <form id="listing">
         <label><span data-label="title"></span><input name="title" maxlength="100" required></label>
-        <label><span data-label="company"></span><input name="employer" maxlength="100" required></label>
+        <label><span data-label="company"></span><input name="employer" maxlength="120" required></label>
         <label><span data-label="district"></span><select name="district" required disabled><option value="" data-label="selectDistrict" disabled selected></option></select></label>
         <label><span data-label="salary"></span><input name="salary" type="number" min="1" max="999999999999" required></label>
         <label><span data-label="shift"></span><select name="shift"><option value="kunduz" data-label="kunduz"></option><option value="kechki" data-label="kechki"></option><option value="tungi" data-label="tungi"></option></select></label>

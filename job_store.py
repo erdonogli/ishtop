@@ -10,11 +10,15 @@ from districts import district_id
 ROOT = Path(__file__).resolve().parent
 SHIFTS = ('kunduz', 'kechki', 'tungi')
 ROLES = ('employee', 'employer')
-TEXT_FIELDS = {'title': 100, 'employer': 100, 'district': 100, 'hours': 80, 'contact': 250}
+TEXT_FIELDS = {'title': 100, 'employer': 120, 'district': 100, 'hours': 80, 'contact': 250}
 PROFILE_FIELDS = {'name': 100, 'bio': 1000, 'district': 100, 'experience': 2000,
-                  'looking_for': 160, 'company': 120}
-UPLOADS = {'photo': (512 * 1024, {'image/jpeg': b'\xff\xd8\xff', 'image/png': b'\x89PNG\r\n\x1a\n'}),
+                  'looking_for': 160}
+COMPANY_FIELDS = {'company': 120, 'industry': 100, 'company_about': 2000, 'company_address': 250,
+                  'company_website': 250, 'company_contact': 150}
+IMAGE_UPLOAD = (512 * 1024, {'image/jpeg': b'\xff\xd8\xff', 'image/png': b'\x89PNG\r\n\x1a\n'})
+UPLOADS = {'photo': IMAGE_UPLOAD, 'logo': IMAGE_UPLOAD,
            'cv': (2 * 1024 * 1024, {'application/pdf': b'%PDF-'})}
+ROLE_FILES = {'employee': ('photo', 'cv'), 'employer': ('logo',)}
 
 
 @contextmanager
@@ -55,22 +59,28 @@ def save_profile_role(owner, role):
             ON CONFLICT(owner) DO UPDATE SET role = excluded.role''', (owner, role))
 
 
-def profile_details(owner):
+def profile_details(owner, role):
+    if role not in ROLES:
+        return {'files': []}
     with database() as connection:
         row = connection.execute('SELECT details, visible FROM profile_details WHERE owner = ?', (owner,)).fetchone()
         files = connection.execute('SELECT kind FROM profile_files WHERE owner = ?', (owner,)).fetchall()
-    details = dict(json.loads(row[0]), visible=bool(row[1])) if row else {}
-    return dict(details, files=[kind for kind, in files])
+    stored = json.loads(row[0]) if row else {}
+    fields = COMPANY_FIELDS if role == 'employer' else PROFILE_FIELDS
+    details = {key: stored[key] for key in fields if key in stored}
+    if role == 'employee' and row:
+        details['visible'] = bool(row[1])
+    return dict(details, files=[kind for kind, in files if kind in ROLE_FILES[role]])
 
 
 def save_profile_details(owner, role, payload):
     if not isinstance(payload, dict) or role not in ROLES:
         raise ValueError('Invalid profile')
-    fields = ('company',) if role == 'employer' else tuple(key for key in PROFILE_FIELDS if key != 'company')
+    fields = COMPANY_FIELDS if role == 'employer' else PROFILE_FIELDS
     details = {}
-    for key in fields:
+    for key, limit in fields.items():
         value = payload.get(key, '')
-        if not isinstance(value, str) or len(value.strip()) > PROFILE_FIELDS[key]:
+        if not isinstance(value, str) or len(value.strip()) > limit:
             raise ValueError(key)
         details[key] = value.strip()
     uploads = {}
@@ -80,20 +90,21 @@ def save_profile_details(owner, role, payload):
         visible = payload.get('visible')
         if type(visible) is not bool or (visible and (not details['name'] or not details['looking_for'])):
             raise ValueError('A shared profile needs a name and target role')
-        for kind, (limit, signatures) in UPLOADS.items():
-            if kind not in payload:
-                continue
-            upload = payload[kind]
-            if upload is None:
-                uploads[kind] = None
-                continue
-            if not isinstance(upload, dict) or not isinstance(upload.get('mime'), str) or not isinstance(upload.get('data'), str):
-                raise ValueError('Invalid upload')
-            mime = upload['mime']
-            content = base64.b64decode(upload['data'], validate=True)
-            if mime not in signatures or len(content) > limit or not content.startswith(signatures[mime]):
-                raise ValueError('Unsupported file')
-            uploads[kind] = (mime, content)
+    for kind in ROLE_FILES[role]:
+        if kind not in payload:
+            continue
+        upload = payload[kind]
+        if upload is None:
+            uploads[kind] = None
+            continue
+        if not isinstance(upload, dict) or not isinstance(upload.get('mime'), str) or not isinstance(upload.get('data'), str):
+            raise ValueError('Invalid upload')
+        limit, signatures = UPLOADS[kind]
+        mime = upload['mime']
+        content = base64.b64decode(upload['data'], validate=True)
+        if mime not in signatures or len(content) > limit or not content.startswith(signatures[mime]):
+            raise ValueError('Unsupported file')
+        uploads[kind] = (mime, content)
     with database() as connection:
         connection.execute('BEGIN IMMEDIATE')
         current = connection.execute('SELECT role FROM profiles WHERE owner = ?', (owner,)).fetchone()
@@ -128,7 +139,7 @@ def candidates(query):
             if query and not any(query in details.get(key, '').casefold() for key in ('name', 'looking_for', 'experience')):
                 continue
             results.append(dict(id=profile_id, files=[key for key, exists in (('photo', photo), ('cv', cv)) if exists],
-                                **{key: details.get(key, '') for key in PROFILE_FIELDS if key != 'company'}))
+                                **{key: details.get(key, '') for key in PROFILE_FIELDS}))
             if len(results) == 50:
                 break
     return results

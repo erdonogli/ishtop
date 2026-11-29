@@ -3,7 +3,10 @@ const translations = {
     language: 'Til', choose: 'Rolni tanlang', employee: 'Ish izlovchi', employer: 'Ish beruvchi',
     profile: 'Profil', settings: 'Profil sozlamalari', role: 'Rol', save: 'Saqlash', back: 'Orqaga',
     displayName: 'Ism', lookingFor: 'Qanday ish izlayapsiz?', homeDistrict: 'Yashash tumani', outside: 'Toshkent shahridan tashqarida',
-    bio: 'O‘zingiz haqingizda', experience: 'Avvalgi ish tajribasi', photoUpload: 'Surat (JPG/PNG, 512 KB gacha)',
+    bio: 'O‘zingiz haqingizda', experience: 'Avvalgi ish tajribasi', photoUpload: 'Profil rasmini tanlang',
+    logoUpload: 'Kompaniya logotipini tanlang', imageHint: 'JPG yoki PNG · 512 KB gacha',
+    industry: 'Faoliyat sohasi', companyAbout: 'Kompaniya haqida', companyAddress: 'Ofis manzili',
+    companyWebsite: 'Veb-sayt', companyContact: 'Bog‘lanish uchun telefon yoki Telegram',
     cvUpload: 'Rezyume (PDF, 2 MB gacha)', visibility: 'Profilim, suratim va rezyumemni ish beruvchilarga ko‘rsatish',
     saveProfile: 'Profilni saqlash', savedProfile: 'Profil saqlandi.', candidates: 'Ish izlovchilar',
     candidateQuery: 'Lavozim, ism yoki tajriba', searchCandidates: 'Nomzodlarni qidirish', noCandidates: 'Nomzod topilmadi.',
@@ -23,7 +26,10 @@ const translations = {
     language: 'Язык', choose: 'Выберите роль', employee: 'Соискатель', employer: 'Работодатель',
     profile: 'Профиль', settings: 'Настройки профиля', role: 'Роль', save: 'Сохранить', back: 'Назад',
     displayName: 'Имя', lookingFor: 'Какую работу вы ищете?', homeDistrict: 'Район проживания', outside: 'За пределами Ташкента',
-    bio: 'О себе', experience: 'Предыдущий опыт работы', photoUpload: 'Фото (JPG/PNG, до 512 КБ)',
+    bio: 'О себе', experience: 'Предыдущий опыт работы', photoUpload: 'Выберите фото профиля',
+    logoUpload: 'Выберите логотип компании', imageHint: 'JPG или PNG · до 512 КБ',
+    industry: 'Сфера деятельности', companyAbout: 'О компании', companyAddress: 'Адрес офиса',
+    companyWebsite: 'Сайт', companyContact: 'Телефон или Telegram для связи',
     cvUpload: 'Резюме (PDF, до 2 МБ)', visibility: 'Показывать мой профиль, фото и резюме работодателям',
     saveProfile: 'Сохранить профиль', savedProfile: 'Профиль сохранён.', candidates: 'Соискатели',
     candidateQuery: 'Должность, имя или опыт', searchCandidates: 'Найти соискателей', noCandidates: 'Подходящих соискателей нет.',
@@ -43,7 +49,10 @@ const translations = {
     language: 'Language', choose: 'Choose a role', employee: 'Job seeker', employer: 'Job poster',
     profile: 'Profile', settings: 'Profile settings', role: 'Role', save: 'Save', back: 'Back',
     displayName: 'Display name', lookingFor: 'What job are you looking for?', homeDistrict: 'District you live in', outside: 'Outside Tashkent city',
-    bio: 'Bio', experience: 'Previous work experience', photoUpload: 'Photo (JPG/PNG, up to 512 KB)',
+    bio: 'Bio', experience: 'Previous work experience', photoUpload: 'Choose profile photo',
+    logoUpload: 'Choose company logo', imageHint: 'JPG or PNG · up to 512 KB',
+    industry: 'Industry', companyAbout: 'About the company', companyAddress: 'Office address',
+    companyWebsite: 'Website', companyContact: 'Contact phone or Telegram',
     cvUpload: 'CV (PDF, up to 2 MB)', visibility: 'Show my profile, photo, and CV to job posters',
     saveProfile: 'Save profile', savedProfile: 'Profile saved.', candidates: 'Job seekers',
     candidateQuery: 'Job title, name, or experience', searchCandidates: 'Find candidates', noCandidates: 'No matching candidates found.',
@@ -69,6 +78,13 @@ const language = document.querySelector('#language');
 const profileButton = document.querySelector('#profile');
 const profileForm = document.querySelector('#profile-form');
 const detailsForm = document.querySelector('#profile-details');
+const seekerFields = document.querySelector('#seeker-fields');
+const companyFields = document.querySelector('#company-fields');
+const profileFields = {
+  employee: ['name', 'looking_for', 'district', 'bio', 'experience'],
+  employer: ['company', 'industry', 'company_about', 'company_address', 'company_website', 'company_contact'],
+};
+const profileUploads = {employee: {photo: 512 * 1024, cv: 2 * 1024 * 1024}, employer: {logo: 512 * 1024}};
 const candidateForm = document.querySelector('#candidate-search');
 const candidateResults = document.querySelector('#candidate-results');
 const profileStatus = document.querySelector('#profile-status');
@@ -189,7 +205,7 @@ function attachment(container, kind, candidateId) {
       });
       if (!response.ok) throw new Error('File unavailable');
       const url = URL.createObjectURL(await response.blob());
-      if (kind === 'photo') {
+      if (kind !== 'cv') {
         const photo = document.createElement('img');
         photo.alt = t('viewPhoto');
         photo.onload = photo.onerror = () => URL.revokeObjectURL(url);
@@ -213,7 +229,7 @@ function attachment(container, kind, candidateId) {
 }
 
 function renderOwnFiles() {
-  for (const kind of ['photo', 'cv']) {
+  for (const kind of ['photo', 'cv', 'logo']) {
     const container = document.querySelector(`#own-${kind}`);
     container.replaceChildren();
     if (!details.files.includes(kind) || removals.has(kind)) continue;
@@ -227,13 +243,36 @@ function renderOwnFiles() {
   }
 }
 
+function previewImage(input) {
+  const picker = input.closest('.image-picker');
+  const image = picker.querySelector('img');
+  const file = input.files[0];
+  if (image.dataset.url) URL.revokeObjectURL(image.dataset.url);
+  delete image.dataset.url;
+  image.removeAttribute('src');
+  image.hidden = true;
+  picker.querySelector('.picker-avatar span').hidden = false;
+  picker.querySelector('.picker-filename').textContent = file?.name || '';
+  if (file && ['image/jpeg', 'image/png'].includes(file.type) && file.size <= 512 * 1024) {
+    image.dataset.url = URL.createObjectURL(file);
+    image.src = image.dataset.url;
+    image.hidden = false;
+    picker.querySelector('.picker-avatar span').hidden = true;
+  }
+}
+
+for (const input of detailsForm.querySelectorAll('.image-picker input')) {
+  input.onchange = () => previewImage(input);
+}
+
 function fillDetails() {
   detailsForm.reset();
   removals.clear();
-  for (const field of ['name', 'looking_for', 'district', 'bio', 'experience', 'company']) {
+  for (const field of profileFields[role] || []) {
     detailsForm.elements[field].value = details[field] || '';
   }
   detailsForm.elements.visible.checked = Boolean(details.visible);
+  for (const input of detailsForm.querySelectorAll('.image-picker input')) previewImage(input);
   renderOwnFiles();
 }
 
@@ -275,9 +314,8 @@ function renderView() {
   backButton.hidden = !role;
   profileStatus.textContent = profileNotice ? t(profileNotice) : '';
   detailsForm.hidden = !role;
-  document.querySelector('#seeker-fields').hidden = role !== 'employee';
-  document.querySelector('#company-field').hidden = role !== 'employer';
-  document.querySelector('#company-field input').disabled = role !== 'employer';
+  seekerFields.hidden = seekerFields.disabled = role !== 'employee';
+  companyFields.hidden = companyFields.disabled = role !== 'employer';
   renderOwnFiles();
   if (!settingsOpen && role === 'employee') searchJobs();
   if (!settingsOpen && role === 'employer') {
@@ -323,7 +361,7 @@ profileForm.onsubmit = async event => {
   const save = profileForm.querySelector('[data-label="save"]');
   save.disabled = true;
   try {
-    ({role} = await api('/api/profile', {role: profileForm.elements.role.value}));
+    ({role, details} = await api('/api/profile', {role: profileForm.elements.role.value}));
     fillDetails();
     profileNotice = '';
   } catch (error) {
@@ -352,16 +390,12 @@ detailsForm.onsubmit = async event => {
   save.disabled = roleSave.disabled = backButton.disabled = true;
   try {
     const fields = detailsForm.elements;
-    const payload = role === 'employer' ? {company: fields.company.value} : {
-      name: fields.name.value, looking_for: fields.looking_for.value, district: fields.district.value,
-      bio: fields.bio.value, experience: fields.experience.value, visible: fields.visible.checked,
-    };
-    if (role === 'employee') {
-      for (const [kind, limit] of [['photo', 512 * 1024], ['cv', 2 * 1024 * 1024]]) {
-        const file = fields[kind].files[0];
-        if (file) payload[kind] = await filePayload(file, limit);
-        else if (removals.has(kind)) payload[kind] = null;
-      }
+    const payload = Object.fromEntries(profileFields[role].map(field => [field, fields[field].value]));
+    if (role === 'employee') payload.visible = fields.visible.checked;
+    for (const [kind, limit] of Object.entries(profileUploads[role])) {
+      const file = fields[kind].files[0];
+      if (file) payload[kind] = await filePayload(file, limit);
+      else if (removals.has(kind)) payload[kind] = null;
     }
     details = await api('/api/profile-details', payload);
     fillDetails();
